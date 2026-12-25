@@ -1,0 +1,19 @@
+{
+  "name": "backend",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {},
+  "peerDependencies": {},
+  "scripts": {
+    "build": "bun build src/index.ts --target bun --outdir dist"
+  },
+  "dependencies": {
+    "hono": "5.0.5",
+    "zod": "4.6.7",
+    "database": "workspace:*",
+    "contracts": "workspace:*",
+    "tms-client": "workspace:*"
+  }
+}
+

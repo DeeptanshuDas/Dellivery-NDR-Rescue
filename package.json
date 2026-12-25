@@ -1,0 +1,51 @@
+{
+  "name": "DeliveryRescue",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build --filter=backend",
+    "dev": "bun --watch apps/backend/src/index.ts",
+    "lint": "tsc -p tsconfig.json --noUnusedLocals --noUnusedParameters && prettier --check apps/backend/src packages/contracts/src packages/tms-client/src packages/database/src/*.ts tests scripts/*.ts",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "turbo run check-types",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "bun test ./tests/unit",
+    "test:integration": "bun test ./tests/integration --timeout 120000",
+    "test:faults": "bun test ./tests/faults --timeout 30000",
+    "db:generate": "bun run --cwd packages/database contract:emit",
+    "db:migrate": "bun run --cwd packages/database prisma db migrate --yes --no-advance-ref",
+    "db:deploy": "bun run --cwd packages/database prisma db migrate --yes --no-advance-ref",
+    "pilot:profile": "bun scripts/profile-pilot.ts"
+  },
+  "devDependencies": {
+    "prettier": "3.9.6",
+    "turbo": "2.11.17",
+    "typescript": "7.0.2",
+    "@types/bun": "1.5.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": "1.4.0"
+    }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "dependencies": {
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
+    "@types/pg": "8.20.0",
+    "dotenv": "18.0.10",
+    "pg": "8.23.1",
+    "temporal-polyfill": "1.0.9",
+    "zod": "4.6.7"
+  },
+  "packageManager": "bun@1.4.0"
+}

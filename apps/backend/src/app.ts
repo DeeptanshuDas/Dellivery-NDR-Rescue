@@ -1,0 +1,118 @@
+import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+import { token, signal } from "contracts";
+import type { Pipeline } from "./ingestion";
+const match = (a: string, b: string) =>
+  Buffer.byteLength(a) === Buffer.byteLength(b) &&
+  timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const pagination = z.strictObject({
+  page: z.coerce.number().int().positive().max(10000).default(1),
+  limit: z.coerce.number().int().positive().max(100).default(50),
+});
+const filters = pagination.extend({
+  status: z.enum(["open", "closed"]).optional(),
+  reason: token.optional(),
+});
+export function app(
+  check: () => Promise<unknown>,
+  service?: {
+    p: Pipeline;
+    ops: string;
+    hook: string;
+    log?: (x: object) => void;
+  },
+) {
+  const api = new Hono();
+  const ids = new WeakMap<Context, string>();
+  function fail(c: Context, status: 400 | 401 | 404 | 413 | 429 | 503) {
+    return c.json(
+      { error: "REQUEST_" + status, requestId: ids.get(c) },
+      status,
+    );
+  }
+  api.use("*", async (c, next) => {
+    const id = crypto.randomUUID();
+    ids.set(c, id);
+    c.header("X-Request-ID", id);
+    c.header("Cache-Control", "no-store");
+    await next();
+    service?.log?.({ requestId: id, status: c.res.status });
+  });
+  api.onError((_, c) => fail(c, 503));
+  api.notFound((c) => fail(c, 404));
+  api.get("/health/live", (c) => c.json({ live: true }));
+  api.get("/health/ready", async (c) => {
+    await check();
+    return c.json({ ready: true });
+  });
+  if (!service) return api;
+  const { p, ops, hook } = service,
+    { db, tenant: t } = p;
+  api.use(
+    "/api/*",
+    bodyLimit({ maxSize: 16384, onError: (c) => fail(c, 413) }),
+  );
+  let hits: number[] = [];
+  api.post("/api/webhooks/tms/:opaqueToken", async (c) => {
+    if (!match(c.req.param("opaqueToken"), hook)) return fail(c, 401);
+    hits = hits.filter((x) => x > Date.now() - 60000);
+    if (hits.length >= 120) return fail(c, 429);
+    hits.push(Date.now());
+    const r = signal.safeParse(await c.req.json().catch(() => null));
+    if (!r.success) return fail(c, 400);
+    return c.json({ status: await p.receiveWebhook(r.data) }, 202);
+  });
+  api.use("/api/*", async (c, next) => {
+    if (!match(c.req.header("Authorization") ?? "", "Bearer " + ops))
+      return fail(c, 401);
+    await next();
+  });
+  api.post("/api/ndr/sync", async (c) =>
+    c.json({ id: await p.syncOpenNdrs() }, 202),
+  );
+  const view = `select e.id,e.category as reason,e.status,e.occurred,r.id as "caseId",r.status as state from "NDREvent" e join "RescueCase" r on e.id=r.event and e.tenant=r.tenant where e.tenant=$1`;
+  api.get("/api/ndr", async (c) => {
+    const q = filters.safeParse(c.req.query());
+    if (!q.success) return fail(c, 400);
+    const { page, limit, status, reason } = q.data;
+    return c.json({
+      items: (
+        await db.query(
+          view +
+            " and ($2::text is null or e.status=$2) and ($3::text is null or e.category=$3) order by e.occurred,e.id limit $4 offset $5",
+          [t, status, reason, limit, (page - 1) * limit],
+        )
+      ).rows,
+    });
+  });
+  for (const [path, query] of [
+    ["ndr", view + " and e.id=$2"],
+    [
+      "sync-runs",
+      'select id,status,pages,total,started,finished,error from "SyncRun" where tenant=$1 and id=$2',
+    ],
+  ]) {
+    api.get("/api/" + path + "/:id", async (c) => {
+      const id = c.req.param("id");
+      if (!z.uuid().safeParse(id).success) return fail(c, 400);
+      const result = (await db.query(query, [t, id])).rows[0];
+      return result ? c.json(result) : fail(c, 404);
+    });
+  }
+  api.get("/api/shipments/:awb/timeline", async (c) => {
+    const q = pagination.safeParse(c.req.query()),
+      awb = c.req.param("awb");
+    if (!q.success || !token.safeParse(awb).success) return fail(c, 400);
+    return c.json({
+      items: (
+        await db.query(
+          `select e.id,e.kind,e.source,e.occurred,e.recorded,e.ref from "TimelineEvent" e join "Shipment" s on e.shipment=s.id and e.tenant=s.tenant where e.tenant=$1 and s.awb=$2 order by e.recorded,e.id limit $3 offset $4`,
+          [t, awb, q.data.limit, (q.data.page - 1) * q.data.limit],
+        )
+      ).rows,
+    });
+  });
+  return api;
+}

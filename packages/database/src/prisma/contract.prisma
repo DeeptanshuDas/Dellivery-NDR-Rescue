@@ -1,0 +1,153 @@
+// use prisma-8
+capabilities {
+ +postgres18
+ +postgresDriver
+}
+
+model Tenant {
+  id String @id
+  rowsShipment Shipment[]
+  rowsNDREvent NDREvent[]
+  rowsRescueCase RescueCase[]
+  rowsIngestionReceipt IngestionReceipt[]
+  rowsSyncRun SyncRun[]
+  rowsJob Job[]
+  rowsActionExecution ActionExecution[]
+  rowsTimelineEvent TimelineEvent[]
+  credential String
+}
+
+model Shipment {
+  id String @id
+  tenant String
+  account Tenant @relation(fields: [tenant], references: [id])
+  events NDREvent[]
+  cases RescueCase[]
+  actions ActionExecution[]
+  timeline TimelineEvent[]
+  @@unique([tenant, id])
+  awb String
+  status String?
+  verified DateTime?
+  @@unique([tenant, awb])
+}
+
+model NDREvent {
+  id String @id
+  tenant String
+  account Tenant @relation(fields: [tenant], references: [id])
+  shipment String
+  parcel Shipment @relation(fields: [tenant, shipment], references: [tenant, id])
+  source String
+  cases RescueCase[]
+  @@unique([tenant, id])
+  reason String
+  category String
+  status String
+  occurred DateTime
+  @@unique([tenant, source])
+}
+
+model RescueCase {
+  id String @id
+  tenant String
+  account Tenant @relation(fields: [tenant], references: [id])
+  event String
+  ndr NDREvent @relation(fields: [tenant, event], references: [tenant, id])
+  shipment String
+  parcel Shipment @relation(fields: [tenant, shipment], references: [tenant, id])
+  status String
+  created DateTime @default(now())
+  @@unique([tenant, event])
+  @@index([tenant, status])
+}
+
+model IngestionReceipt {
+  id String @id
+  tenant String
+  account Tenant @relation(fields: [tenant], references: [id])
+  source String
+  identity String
+  digest String
+  status String
+  attempts Int @default(1)
+  received DateTime @default(now())
+  @@unique([tenant, source, identity])
+}
+
+model SyncRun {
+  id String @id
+  tenant String
+  account Tenant @relation(fields: [tenant], references: [id])
+  filter String
+  status String
+  pages Int @default(0)
+  total Int @default(0)
+  started DateTime @default(now())
+  finished DateTime?
+  error String?
+}
+
+model Job {
+  id String @id
+  tenant String
+  account Tenant @relation(fields: [tenant], references: [id])
+  kind String
+  dedupe String
+  ref String
+  status String @default("READY")
+  available DateTime @default(now())
+  owner String?
+  expires DateTime?
+  generation Int @default(0)
+  attempts Int @default(0)
+  error String?
+  @@unique([tenant, dedupe])
+  @@index([tenant, status, available])
+  @@index([tenant, expires])
+}
+
+model ActionExecution {
+  id String @id
+  tenant String
+  account Tenant @relation(fields: [tenant], references: [id])
+  shipment String
+  parcel Shipment @relation(fields: [tenant, shipment], references: [tenant, id])
+  operation String
+  revision Int
+  kind String
+  authorization String
+  key String
+  digest String
+  payload String
+  status String
+  baseline String?
+  evidence String?
+  attempts Int @default(0)
+  created DateTime @default(now())
+  @@unique([tenant, operation, revision])
+  @@unique([tenant, key])
+  @@index([tenant, shipment, status])
+}
+
+model TimelineEvent {
+  id String @id
+  tenant String
+  account Tenant @relation(fields: [tenant], references: [id])
+  shipment String
+  parcel Shipment @relation(fields: [tenant, shipment], references: [tenant, id])
+  source String
+  kind String
+  dedupe String
+  ref String
+  occurred DateTime
+  recorded DateTime @default(now())
+  @@unique([tenant, dedupe])
+  @@index([tenant, shipment, recorded, id])
+}
+
+model RateLimitReservation {
+  id String @id
+  slots String
+  cooldown String
+}
