@@ -289,7 +289,7 @@ Use the repository root as the project root. [vercel.json](vercel.json) selects 
 | --- | --- |
 | `/api/portal` and descendants | The `web` route handler forwards requests to `backend` through the runtime binding. Cookies, origin checks and event streams stay on the browser's origin. |
 | Other `/api` paths, `/health/live` and `/health/ready` | The `backend` Hono function applies its existing authorization and health checks. |
-| Remaining paths | `web` serves the portal pages and assets. The `docs` service is internal, with no public rewrite or callers. |
+| Remaining paths | `web` serves the portal pages and assets. There is no docs service or public documentation route. |
 
 1. Use Node.js 24 and the pinned Bun version. Install workspaces with `bun install --frozen-lockfile` and apply the [migrations and backfill](#start-services) separately to the intended environment. Builds never run migrations.
 2. Configure `DATABASE_URL`, `TENANT_ID`, `MASTER_KEY`, `OPS_TOKEN`, `WEBHOOK_TOKEN`, `TMS_API_KEY` and the exact public HTTPS `WEB_ORIGIN` without a trailing slash. Match the origin to each environment. Keep `ENABLE_EVAL_HOOKS=false` outside isolated evaluation. See [sandbox setup](#sandbox-setup) for key requirements.

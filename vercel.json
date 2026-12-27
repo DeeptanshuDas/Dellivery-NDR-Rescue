@@ -6,7 +6,6 @@
       "framework": "hono",
       "entrypoint": "src/server.ts"
     },
-    "docs": { "root": "apps/docs", "framework": "nextjs" },
     "web": {
       "root": "apps/web",
       "framework": "nextjs",
