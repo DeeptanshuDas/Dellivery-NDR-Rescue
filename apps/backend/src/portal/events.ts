@@ -75,7 +75,8 @@ export async function stream(
       if (!version) runtime.sse_resets++;
       if (!version) await s.writeSSE({ event: "reset", data: "{}" });
       let beat = 0;
-      while (!s.aborted) {
+      const deadline = Date.now() + 45000;
+      while (!s.aborted && Date.now() < deadline) {
         if (!(await authenticate(c, db, t, id))) {
           await s.writeSSE({ event: "expired", data: "{}" });
           return;

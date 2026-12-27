@@ -6,6 +6,7 @@ const schema = z
   .object({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     PORT: num(3001, 65535),
+    DEMO_CHAT_ENABLED: z.stringbool().default(false),
     WEB_ORIGIN: z
       .url()
       .refine((s) => {
@@ -70,6 +71,18 @@ const schema = z
 export type Config = z.infer<typeof schema>;
 export function config(env = process.env) {
   const r = schema.safeParse(env);
-  if (!r.success) throw Error("Invalid environment configuration");
+  if (!r.success)
+    throw Error(
+      "Invalid environment configuration: " +
+        r.error.issues
+          .map(
+            (i) =>
+              i.path.join(".") ||
+              "provider keys, distinct secrets or lease duration",
+          )
+          .join(", "),
+    );
+  if (env.VERCEL && !r.data.WEB_ORIGIN?.startsWith("https://"))
+    throw Error("Invalid environment configuration: WEB_ORIGIN must be HTTPS");
   return r.data;
 }

@@ -24,6 +24,9 @@ export function app(
   check: () => Promise<unknown>,
   service?: {
     p: Pipeline;
+    demo?: boolean;
+    worker?: boolean;
+    provider?: "local" | "openai" | "openrouter";
     requests?: import("./metrics").Requests;
     channels?: Channels;
     ops: string;
@@ -41,6 +44,7 @@ export function app(
   }
   api.use("*", async (c, next) => {
     const id = crypto.randomUUID();
+    const started = Date.now();
     ids.set(c, id);
     c.header("X-Request-ID", id);
     c.header("Cache-Control", "no-store");
@@ -55,7 +59,11 @@ export function app(
       if (c.res.status >= 500) runtime.portal_5xx++;
       else if (c.res.status >= 400) runtime.portal_4xx++;
     }
-    service?.log?.({ requestId: id, status: c.res.status });
+    service?.log?.({
+      requestId: id,
+      status: c.res.status,
+      elapsed: Date.now() - started,
+    });
   });
   api.onError((_, c) => fail(c, 503));
   api.notFound((c) => fail(c, 404));
@@ -72,7 +80,29 @@ export function app(
     bodyLimit({ maxSize: 16384, onError: (c) => fail(c, 413) }),
   );
   evalRoutes(api, service.channels);
-  if (service.channels) portal(api, service.channels);
+  api.get("/api/portal/status", async (c) => {
+    const row = (
+      await db.query(
+        `select blocked is not null blocked,heartbeat>now()-interval '120 seconds' fresh,
+    (select max(finished) from "SyncRun" where tenant=$1 and filter='open' and status='SUCCEEDED') synced
+    from "Tenant" where id=$1`,
+        [t],
+      )
+    ).rows[0];
+    if (!row) return fail(c, 503);
+    return c.json({
+      database: "connected",
+      worker: !service.worker ? "manual" : row.fresh ? "active" : "stale",
+      carrier: row.blocked
+        ? "blocked"
+        : row.synced
+          ? "last sync succeeded"
+          : "unverified",
+      lastSync: row.synced,
+      provider: service.provider ?? "local",
+    });
+  });
+  if (service.channels) portal(api, service.channels, service.demo);
   let hits: number[] = [];
   api.post("/api/webhooks/tms/:opaqueToken", async (c) => {
     if (!match(c.req.param("opaqueToken"), hook)) return fail(c, 401);

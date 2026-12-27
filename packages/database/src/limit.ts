@@ -6,6 +6,14 @@ export function limiter(
   remaining?: (n: number) => void,
 ) {
   if (max < 1 || max > 30 || !Number.isInteger(max)) throw Error("LIMIT");
+  return windowLimit(db, max, clock, remaining);
+}
+export function windowLimit(
+  db: Database,
+  max: number,
+  clock?: () => number,
+  remaining?: (n: number) => void,
+) {
   return async (id: string, cooldown?: number) =>
     db.tx(async (c) => {
       await lock(c, id);

@@ -3,6 +3,7 @@ import { type Hono, type Context } from "hono";
 import { token } from "contracts";
 import { z } from "zod";
 import type { Channels } from "../channels";
+import { windowLimit } from "database";
 import { TmsError } from "tms-client";
 const start = z.strictObject({
   awb: token,
@@ -15,6 +16,7 @@ async function safe(c: Context, work: () => Promise<unknown>) {
   try {
     return c.json((await work()) as object);
   } catch (e) {
+    if (e instanceof Error && e.message === "RATE") return fail(c, 429);
     if (e instanceof TmsError && e.category === "auth") return fail(c, 401);
     if (e instanceof Error && e.message === "MISSING") return fail(c, 404);
     if (e instanceof Error && ["INELIGIBLE", "AMBIGUOUS"].includes(e.message))
@@ -23,22 +25,10 @@ async function safe(c: Context, work: () => Promise<unknown>) {
   }
 }
 export function evalRoutes(api: Hono, channels?: Channels) {
-  let requests: number[] = [];
-  const bySession = new Map<string, number[]>();
   api.use("/api/eval/*", async (c, next) => {
     if (!channels?.enabled) return fail(c, 404);
-    requests = requests.filter((t) => t > Date.now() - 60000);
-    if (requests.length >= 600) return fail(c, 429);
-    requests.push(Date.now());
-    const id = c.req.path.split("/")[4];
-    if (id && z.uuid().safeParse(id).success) {
-      const now = Date.now();
-      for (const [key, times] of bySession)
-        if (times.at(-1)! <= now - 60000) bySession.delete(key);
-      const hits = (bySession.get(id) ?? []).filter((t) => t > now - 60000);
-      if (hits.length >= 60) return fail(c, 429);
-      bySession.set(id, [...hits, now]);
-    }
+    if (await windowLimit(channels.web.p.db, 600)("http:eval"))
+      return fail(c, 429);
     await next();
   });
   if (!channels?.enabled) return;
@@ -58,9 +48,15 @@ function messages(api: Hono, channels: Channels, channel: "web" | "eval") {
     const source = token.optional().safeParse(c.req.header("Idempotency-Key"));
     if (!source.success || !r.success || !z.uuid().safeParse(id).success)
       return fail(c, 400);
-    return safe(c, async () =>
-      (await channels.resolve(id, channel)).send(id, r.data.text, source.data),
-    );
+    return safe(c, async () => {
+      const engine = await channels.resolve(id, channel);
+      if (
+        channel === "eval" &&
+        (await windowLimit(engine.p.db, 60)("http:" + engine.vault.digest(id)))
+      )
+        throw Error("RATE");
+      return engine.send(id, r.data.text, source.data);
+    });
   });
 }
 export function webRoutes(api: Hono, channels: Channels) {

@@ -266,6 +266,7 @@ if (running) {
     port: Number(new URL(api).port),
     idleTimeout: 150,
     fetch: app(async () => {}, {
+      demo: true,
       p,
       channels,
       ops: randomUUID(),

@@ -6,7 +6,7 @@
   "devDependencies": {},
   "peerDependencies": {},
   "scripts": {
-    "build": "bun build src/index.ts --target bun --outdir dist"
+    "build": "bun build src/index.ts --target bun --outdir dist && bun build src/server.ts --target node --outfile dist/server.mjs --external pg"
   },
   "dependencies": {
     "hono": "5.0.5",

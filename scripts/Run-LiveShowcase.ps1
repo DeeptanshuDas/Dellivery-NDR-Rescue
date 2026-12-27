@@ -1,6 +1,6 @@
 # Run from this checkout using PowerShell 7. All environment overrides are process-local.
 [CmdletBinding()]
-param([switch]$CheckOnly)
+param([switch]$CheckOnly, [string]$PublicUrl, [switch]$LiveWrites)
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot -Parent)
 $started = $false
@@ -8,6 +8,13 @@ $vars = @('DATABASE_URL','WEB_ORIGIN','PORTAL_API_ORIGIN','ENABLE_EVAL_HOOKS','E
 $saved = @{}
 foreach ($name in $vars) { $saved[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 try {
+    if ($PublicUrl) {
+        $arguments = @('run','demo:smoke',$PublicUrl)
+        if ($LiveWrites) { $arguments += '--live' }
+        & bun @arguments
+        if ($LASTEXITCODE -ne 0) { throw 'Review the timestamped smoke report before retrying.' }
+        return
+    }
     $bun = (Resolve-Path 'data/reports/node_modules/@oven/bun-windows-x64/bin/bun.exe').Path
     $ctl = (Resolve-Path 'data/reports/node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe').Path
     $cluster = (Resolve-Path 'data/reports/showcase-pg').Path

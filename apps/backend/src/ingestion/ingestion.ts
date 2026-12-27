@@ -350,8 +350,12 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
       await completeJob(c, j);
     });
   }
-  async work(execute?: (j: Job) => Promise<void>, action?: string) {
-    const j = await claimJob(this.db, this.tenant, this.lease, action);
+  async work(
+    execute?: (j: Job) => Promise<void>,
+    action?: string,
+    kinds?: ("open" | "closed")[],
+  ) {
+    const j = await claimJob(this.db, this.tenant, this.lease, action, kinds);
     if (!j) return false;
     const start = Date.now();
     const report = (outcome: string) =>
@@ -427,8 +431,8 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
           );
         if (["action", "reconcile"].includes(j.kind) && dead) {
           const result = await c.query(
-            `update "ActionExecution" set status='NEEDS_REVIEW' where tenant=$1 and id=$2 and status not in ('VERIFIED','FAILED_PERMANENT','NEEDS_REVIEW') returning shipment`,
-            [j.tenant, j.ref],
+            `update "ActionExecution" set status='NEEDS_REVIEW',reason=$3 where tenant=$1 and id=$2 and status not in ('VERIFIED','FAILED_PERMANENT','NEEDS_REVIEW') returning shipment`,
+            [j.tenant, j.ref, reason],
           );
           if (result.rowCount)
             await recordTimelineEvent(

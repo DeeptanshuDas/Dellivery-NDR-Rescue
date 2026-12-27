@@ -20,6 +20,18 @@ async function startup() {
   await initializeTenant();
   const t = env.TENANT_ID;
   const executor = new Executor(p, env.MASTER_KEY, async () => false);
+  if (process.argv.includes("--once")) {
+    try {
+      await recoverExpiredJobs(db, t);
+      await remind(channels.web);
+      await channels.recover(2);
+      await p.work((j) => executor.executeAction(j));
+      log({ event: "worker_tick", ...(await metrics(db, t)) });
+    } finally {
+      await db.end();
+    }
+    return;
+  }
   const server = workerOnly
     ? undefined
     : Bun.serve({

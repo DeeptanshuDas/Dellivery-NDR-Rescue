@@ -124,7 +124,12 @@ export class Conversations {
     this.vault = new Vault(master);
     this.exec = options.resolutions ?? new Resolutions(p, master, this.vault);
   }
-  async start(awb: string, channel: Channel, bind?: (c: Tx) => Promise<void>) {
+  async start(
+    awb: string,
+    channel: Channel,
+    bind?: (c: Tx) => Promise<void>,
+    expectedSource?: string,
+  ) {
     const { p } = this,
       t = p.tenant;
     if (channel === "external" && !this.options.delivery)
@@ -142,8 +147,10 @@ export class Conversations {
       events.set(event.ndr_id, event);
     }
     if (events.size !== 1) throw Error(events.size ? "AMBIGUOUS" : "MISSING");
-    const event = [...events.values()][0],
-      snapshot = await p.client.getShipment(awb);
+    const event = [...events.values()][0];
+    if (expectedSource && event.ndr_id !== expectedSource)
+      throw Error("INELIGIBLE");
+    const snapshot = await p.client.getShipment(awb);
     if (!eligible(snapshot.status) || snapshot.opted_out)
       throw Error("INELIGIBLE");
     const lang = languages

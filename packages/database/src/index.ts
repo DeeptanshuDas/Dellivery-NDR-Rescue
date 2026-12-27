@@ -113,9 +113,10 @@ export async function claimJob(
   t: string,
   lease: number,
   action?: string,
+  kinds?: string[],
 ) {
   await recoverExpiredJobs(db, t);
-  return (await claimDueJobs(db, t, lease, 1, action)).at(0);
+  return (await claimDueJobs(db, t, lease, 1, action, kinds)).at(0);
 }
 const fence = `tenant=$1 and id=$2 and owner=$3 and generation=$4 and status='RUNNING' and expires>clock_timestamp()`;
 const args = (j: Job) => [j.tenant, j.id, j.owner, j.generation];
@@ -180,5 +181,5 @@ export async function replay(db: Database, t: string, id: string) {
     [t, id],
   );
 }
-export { limiter } from "./limit";
+export { limiter, windowLimit } from "./limit";
 export * from "./conversations";

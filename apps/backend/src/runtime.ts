@@ -13,8 +13,10 @@ export function createRuntime() {
   const env = config(),
     db = new Database({
       connectionString: env.DATABASE_URL,
-      max: 12,
+      max: process.env.VERCEL ? 5 : 12,
       connectionTimeoutMillis: 5000,
+      statement_timeout: 15000,
+      query_timeout: 18000,
     });
   const log = (x: object) => {
     if (env.LOG_LEVEL === "info") console.log(JSON.stringify(x));
@@ -104,6 +106,9 @@ export function createRuntime() {
   );
 
   const api = app(check, {
+    demo: env.DEMO_CHAT_ENABLED,
+    worker: env.WORKER_ENABLED,
+    provider: env.AI_PROVIDER,
     requests,
     p,
     channels,

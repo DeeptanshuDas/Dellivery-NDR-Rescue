@@ -44,6 +44,7 @@ type Revision = {
   }[];
 };
 type Case = Data & {
+  demo?: boolean;
   row: CaseRow;
   notes: { actor: string; text: string; at: string }[];
   revisions: Revision[];
@@ -209,6 +210,29 @@ export function Detail({ id }: { id: string }) {
       if (ok) key.current.delete(k);
     });
   }
+  async function simulate() {
+    const popup = window.open("", "_blank");
+    if (!popup) {
+      say("Allow a new tab to open customer chat.");
+      return;
+    }
+    popup.opener = null;
+    wait(true);
+    try {
+      const result = await request<{ path: string }>(path + "/simulator", {});
+      if (!/^\/chat\/[a-f0-9-]+#invite=[a-f0-9]{64}$/.test(result.path))
+        throw Error();
+      popup.location.replace(result.path);
+      await refresh();
+    } catch {
+      popup.close();
+      say(
+        "Unable to open this shipment. Check sandbox availability and refresh the queue.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
   const customer = rows.filter((m) => m.sender === "CUSTOMER").at(-1);
   return (
     <div className="ops">
@@ -234,6 +258,21 @@ export function Detail({ id }: { id: string }) {
             {label(r.status)}
           </span>
           <span>{r.brand}</span>
+          {data.demo &&
+            who.role !== "viewer" &&
+            !r.blocked &&
+            (!closed ||
+              (!r.conversation &&
+                ["QUEUED", "READY_FOR_CONVERSATION"].includes(r.status))) && (
+              <button
+                type="button"
+                className="primary"
+                disabled={busy}
+                onClick={simulate}
+              >
+                {r.conversation ? "Open customer chat" : "Start customer chat"}
+              </button>
+            )}
           <b className="ml-auto">{r.actor ?? label(r.owner)}</b>
         </div>
         {(error || feedback) && (

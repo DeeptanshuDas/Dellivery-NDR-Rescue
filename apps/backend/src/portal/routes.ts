@@ -13,7 +13,7 @@ import {
 import { z } from "zod";
 import { dates, say } from "rescue-agent";
 import type { Channels } from "../channels";
-import { exchange, authenticate, origin } from "./session";
+import { exchange, authenticate, origin, invite } from "./session";
 
 export function redact(text: string) {
   // Display only fixed vocabulary in the masked transcript. Never forward unrecognized tokens.
@@ -27,7 +27,7 @@ export function redact(text: string) {
     .join(" ")
     .replace(/•••( •••)+/g, "•••");
 }
-export function portal(api: Hono, channels: Channels) {
+export function portal(api: Hono, channels: Channels, demo = false) {
   const chat = channels.web,
     { db, tenant: t } = chat.p;
   const base = "/api/portal";
@@ -91,6 +91,7 @@ export function portal(api: Hono, channels: Channels) {
       if (!v && detail)
         return c.json({
           ...detail,
+          demo,
           identity: who,
           messages: [],
           state: detail.row.status,
@@ -179,6 +180,7 @@ export function portal(api: Hono, channels: Channels) {
         ...data,
         identity: who,
         ...detail,
+        demo: !!detail && demo,
         available: detail ? calendar : undefined,
       });
     });
@@ -239,6 +241,44 @@ export function portal(api: Hono, channels: Channels) {
         );
       });
     });
+  api.post(base + "/ops/cases/:id/simulator", async (c) => {
+    if (!demo) return c.json({ error: "DISABLED" }, 404);
+    const who = await authenticate(c, db, t, null);
+    if (!who) return denied(c);
+    if (
+      who.role === "viewer" ||
+      !["operational", "demo", "SANDBOX_SHOWCASE", "FIXTURE_SHOWCASE"].includes(
+        who.environment,
+      )
+    )
+      return c.json({ error: "DENIED" }, 403);
+    const id = c.req.param("id");
+    if (!z.uuid().safeParse(id).success)
+      return c.json({ error: "INVALID" }, 400);
+    const row = (
+      await db.query(
+        `select s.awb,e.source,v.id from "RescueCase" r
+     join "Shipment" s on (s.tenant,s.id)=(r.tenant,r.shipment)
+     join "NDREvent" e on (e.tenant,e.id)=(r.tenant,r.event)
+     left join "Conversation" v on (v.tenant,v.rescue)=(r.tenant,r.id)
+     where r.tenant=$1 and r.id=$2 and e.status='open' and r.status in ('QUEUED','READY_FOR_CONVERSATION')
+     and (v.id is null or (v.channel='web' and v.expires>now() and v.closed is null))
+     and not exists(select 1 from "CustomerOptOut" where tenant=$1 and shipment=s.id)`,
+        [t, id],
+      )
+    ).rows[0];
+    if (!row) return c.json({ error: "INELIGIBLE" }, 409);
+    try {
+      const conversation =
+        row.id ??
+        (await chat.start(row.awb, "web", undefined, row.source))
+          .conversation_id;
+      const url = await invite(db, t, who.actor, "customer", conversation, 2);
+      return c.json({ path: url.slice(origin().length) });
+    } catch {
+      return c.json({ error: "UNAVAILABLE" }, 409);
+    }
+  });
   api.post(base + "/ops/cases/:id/:op", async (c) => {
     const who = await authenticate(c, db, t, null);
     if (!who) return denied(c);

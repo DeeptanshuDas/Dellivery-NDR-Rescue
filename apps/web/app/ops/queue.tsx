@@ -231,6 +231,14 @@ function Scorecards({
         <section className="panel cohort">
           <h2>Shipment outcomes</h2>
           <p>
+            {m.eligible + m.excluded} NDR cases · {m.addresses} verified address
+            changes · {m.optOuts} opt-outs · {m.escalated} escalated cases
+          </p>
+          <small>
+            Cost per delivered rescue is unavailable until operating costs and
+            final outcomes are observed.
+          </small>
+          <p>
             {m.scheduled} verified reattempt schedules · {m.matured} mature
             shipments · {m.observing} still observing · {m.unknown} mature with
             unknown outcomes

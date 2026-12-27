@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { event } from "./profile-pilot";
 import { load } from "../packages/evaluation/src/dataset/loader";
-import { db } from "../tests/db";
+import type { Database } from "../packages/database/src";
 import { Pipeline } from "../apps/backend/src/ingestion";
 import { Client } from "../packages/tms-client/src";
 import { uuid, lock } from "../packages/database/src";
@@ -20,14 +20,7 @@ const count = (values: string[]) =>
     ]),
   );
 const environment = "OFFLINE_PILOT";
-async function main() {
-  if (
-    process.argv
-      .slice(2)
-      .filter((v) => v !== "--")
-      .join(" ") !== "--mode offline"
-  )
-    throw Error("OFFLINE_ONLY");
+export async function importPilot(db: Database, verifyTwice = false) {
   const raw = await Bun.file("data/pilot/ndr_events.jsonl").bytes();
   if (!raw.length || raw.length > 16000000) throw Error("SIZE");
   const rows = new TextDecoder("utf8", { fatal: true })
@@ -42,6 +35,8 @@ async function main() {
       }
     });
   const samples = await load();
+  if (rows.length !== 2000 || samples.length !== 300)
+    throw Error("INCOMPLETE_PILOT");
   const digest = checksum(raw);
   const duplicates = rows.length - new Set(rows.map((r) => r.ndr_id)).size;
   if (duplicates || new Set(rows.map((r) => r.awb)).size !== rows.length)
@@ -80,8 +75,16 @@ async function main() {
       )
     ).rows[0];
   const before = await totals();
+  if (
+    !verifyTwice &&
+    before.cases === rows.length &&
+    before.normalized === rows.length &&
+    before.jobs === 0 &&
+    before.actions === 0
+  )
+    return { cases: before.cases, conversations: samples.length };
   const passes = [];
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < (verifyTwice ? 2 : 1); pass++) {
     await db.tx(async (c) => {
       await lock(c, t);
       for (const row of rows) await p.ingestNdrEvent(c, row, "open");
@@ -159,15 +162,32 @@ async function main() {
     passes,
     filtersVerified: true,
   };
+  if (!verifyTwice)
+    return { cases: passes[0].cases, conversations: samples.length };
   mkdirSync("data/reports", { recursive: true });
   await Bun.write(
-    "data/reports/pilot-import.json",
+    "data/reports/" +
+      (verifyTwice && process.argv.includes("--audit")
+        ? "readiness-import"
+        : "pilot-import") +
+      ".json",
     JSON.stringify({ ...report, tenant: t }, null, 2),
   );
   console.log("Validated all queue filters", report.conversations);
+  return { cases: passes[0].cases, conversations: samples.length };
 }
-try {
-  await main();
-} finally {
-  await db.end();
+if (import.meta.main) {
+  const { db } = await import("../tests/db");
+  try {
+    if (
+      process.argv
+        .slice(2)
+        .filter((v) => v !== "--" && v !== "--audit")
+        .join(" ") !== "--mode offline"
+    )
+      throw Error("OFFLINE_ONLY");
+    await importPilot(db, true);
+  } finally {
+    await db.end();
+  }
 }

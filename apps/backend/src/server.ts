@@ -12,6 +12,10 @@ server.onError((_, c) => {
 });
 
 server.all("*", async (c) => {
+  if (c.req.method === "GET" && c.req.path === "/health/live") {
+    c.header("Cache-Control", "no-store");
+    return c.json({ live: true });
+  }
   runtime ??= createRuntime();
   if (c.req.path !== "/health/live") {
     tenantReady ??= runtime.initializeTenant().catch((error) => {
