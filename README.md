@@ -1,86 +1,384 @@
-# Delivery Rescue | Phase 5
+# Delivery Rescue
 
-[Submission and demo](docs/submission-readiness.md) · [Measured results](docs/evaluation-results.md) · [Verification record](docs/phase-5-status.md) · [Security](docs/security.md) · [Release handoff](docs/release-readiness.md)
+Delivery Rescue helps a courier's operations team resolve failed deliveries. It imports **non-delivery reports (NDRs)**, asks the customer what should change in a multilingual web chat, and verifies the authorized change against the carrier's **transport management system (TMS)**. Operators can take over a case, inspect its history and track whether the shipment eventually arrives.
 
-Local regression passed with deterministic fixtures. External release remains blocked. On a migrated loopback test database, run `bun run eval:smoke`. With the private pilot JSONL files available, run `bun run eval:profile`, `bun run eval:validate`, `bun run eval:run` and `bun run eval:report`. See [evaluation](docs/evaluation.md) for methodology and limits.
+A customer can ask for "kal subah", review the exact date and morning slot, then confirm with "haan". If the carrier books the slot but loses the response, the system reads the shipment again before it tells the customer the booking succeeded. **A verified booking and a delivered rescue are separate outcomes.**
 
-## Phase 4 walkthrough
+[Quick start](#quick-start) · [Architecture](#architecture) · [Rescue workflow](#rescue-workflow) · [Sandbox setup](#sandbox-setup) · [API reference](#api-reference) · [Testing and evaluation](#testing-and-evaluation) · [Troubleshooting](#troubleshooting)
 
-Start with the [customer and operations walkthrough](docs/phase-4-demo.md), [browser API](docs/phase-4-api.md), [metric definitions](docs/metrics.md) and [verification record](docs/phase-4-status.md). The synthetic demo and browser tests use a dedicated loopback database.
+**Current scope** — The web chat, operations console, PostgreSQL worker and offline evaluation harness are implemented. The chat uses a WhatsApp-style interface with local web delivery. Live WhatsApp, outbound voice and per-brand policy configuration are outside the current implementation. See [release readiness](docs/release-readiness.md) for outstanding external checks.
 
-Read the [durable worker runbook](docs/phase-3-runbook.md) for the PostgreSQL upgrade, forced-kill demos and recovery commands. [Release evidence](docs/phase-3-status.md) distinguishes the local provider from the live sandbox.
+## Quick start
 
-The backend ingests failed-delivery events, opens an eligible conversation on request and verifies customer-authorized changes through the Phase 1 execution ledger. Webhooks and polls cannot authorize writes. See [conversation design](docs/conversation-design.md), [sandbox evidence](docs/api-contract.md), [evaluation and API examples](docs/evaluation.md) and [verification results](docs/phase-2-status.md).
+The local demo runs the application against PostgreSQL and a simulated HTTP carrier. It creates 24 synthetic cases by default and needs no carrier credentials, AI key or private pilot data.
 
-## Windows setup
+### 1. Install the prerequisites
 
-Use Bun 1.4.0, Node 24 and an empty PostgreSQL 18+ database. Preserve any existing database volume. Use a separate cluster for this contract. PostgreSQL 19 was tested locally. From the project root in PowerShell run the following with an account allowed to create a disposable database. Substitute your local role and port.
+| Tool | Requirement |
+| --- | --- |
+| Node.js | 24 or later. CI uses 24. |
+| Bun | 1.4.0, pinned in [package.json](package.json) |
+| PostgreSQL | 18 or later, with a running local server and the client tools on `PATH` |
+| PowerShell | 7.1 or later for the masked input examples |
+| Browser | Any modern browser for the demo. Playwright uses installed Chrome on Windows. |
+
+The checked-in [Compose file](docker-compose.yml) runs PostgreSQL 16 on port 5433. Use a separate PostgreSQL 18+ instance for this schema. The examples use port 5432. Leave existing volumes intact.
+
+For a new checkout, run these commands. If you already have the repository, start in its root and skip the first two lines.
 
 ```powershell
-bun --version
+git clone https://github.com/DeeptanshuDas/Dellivery-NDR-Rescue.git DeliveryRescue
+Set-Location DeliveryRescue
 node --version
+bun --version
+psql --version
 bun install --frozen-lockfile
-createdb -h 127.0.0.1 -U postgres rescue_test
-$env:DATABASE_URL = 'postgresql://USER:PASSWORD@127.0.0.1:5432/rescue_test'
+```
+
+### 2. Initialize PostgreSQL
+
+Use an empty, disposable database for the demo and tests. Adjust the role and port for your local installation. If you already created the database, skip `createdb`. Enter a URL shaped like `postgresql://USER:PASSWORD@127.0.0.1:5432/rescue_test` at the prompt. URL-encode special characters in credentials.
+
+```powershell
+createdb -h 127.0.0.1 -p 5432 -U postgres rescue_test
+$env:DATABASE_URL = Read-Host 'Local rescue_test PostgreSQL URL' -MaskInput
+$env:WEB_ORIGIN = 'http://127.0.0.1:3000'
+$env:PORTAL_API_ORIGIN = 'http://127.0.0.1:3001'
+$env:AI_PROVIDER = 'local'
+$env:ENABLE_LIVE_SANDBOX_TESTS = 'false'
+$env:ENABLE_EVAL_HOOKS = 'false'
+$env:ENABLE_PAID_EVAL = 'false'
+
 bun run db:generate
 bun run db:deploy
-bun run lint
-bun run typecheck
-bun run test
-bun run test:integration
-bun run test:faults
-bun run build
+bun run build:web
 ```
 
-Set DATABASE_URL privately with actual credentials. Tests require a loopback database ending in _test and create unique synthetic tenant rows. No reset or cleanup of other tenants runs. CI uses a disposable PostgreSQL 18 service. Both db:migrate and db:deploy apply checked-in migrations via Prisma 8 db migrate. Use db:generate for contract emit. The schema, runtime types and migration graph live in packages/database. See [Prisma ORM 8](https://www.prisma.io/blog/prisma-orm-8). Repositories use parameterized pg SQL for transactional locks, claims and audit updates.
+- `db:generate` emits the Prisma 8 contract and TypeScript definitions. It does not create tables.
+- `db:deploy` calls `db:migrate`, applies the four checked-in migrations and runs [the backfill](scripts/backfill.ts). This also installs the [portal change triggers](scripts/portal-events.sql) and marks ambiguous legacy dispatches for review.
+- `build:web` builds Next.js. The portal resolves its backend at request time.
 
-## Start the API
+Keep this shell open. Environment variables set in PowerShell apply to the current shell and its children. The browser suite expects `127.0.0.1`, a database name ending in `_test` and no URL query string. For the optional upgrade test, use a **different empty database** before applying migrations to it.
 
-Use a separate empty development DB. Fill .env.example values in your private root .env without overwriting existing settings. Explicit process variables take precedence. Set DATABASE_URL in the shell for the Prisma CLI. Use a new UUID for TENANT_ID and independent random 32-byte hex values for OPS_TOKEN, WEBHOOK_TOKEN and MASTER_KEY. The master secret must match across replicas. Use an inert placeholder TMS_API_KEY with WORKER_ENABLED=false for offline health checks. Keep ENABLE_LIVE_SANDBOX_TESTS and ENABLE_EVAL_HOOKS false. Set LOG_LEVEL to info, error or silent.
+### 3. Start the demo
+
+Run each terminal from the repository root. Leave ports 3000 and 3001 free before starting.
+
+**Terminal A** — In the initialized shell, start the demo API, local carrier and supervised worker. Wait for `Demo ready`.
 
 ```powershell
+bun run demo:portal
+```
+
+**Terminal B** — Start the built web app.
+
+```powershell
+bun run --cwd apps/web start -H 127.0.0.1 -p 3000
+```
+
+**Terminal C** — Enter the same test database URL and copy the operator invitation. Paste it into a private browser window. Use a separate browser profile for the customer.
+
+```powershell
+$env:DATABASE_URL = Read-Host 'Same rescue_test PostgreSQL URL' -MaskInput
+$links = Get-Content -Raw data/reports/portal-demo.json | ConvertFrom-Json
+$links.ops | Set-Clipboard
+```
+
+After opening the operator link, copy the customer invitation and open it in the other profile.
+
+```powershell
+$links.cases[5].customer | Set-Clipboard
+```
+
+The invitations are single-use secrets. Clear the clipboard after use and keep `data/reports/` private. A new demo run generates fresh links.
+
+### 4. Verify a rescue
+
+1. In the operations queue, search for **1015** and open the case matching customer index 5.
+2. In terminal C, run `bun run demo:event loss 5`. The simulated carrier will apply the next change and interrupt the response.
+3. In customer chat, send **kal subah**. The demo clock is fixed at 24 December 2026, 13:30 IST. Check the proposed **25 December morning** slot, then send **haan**.
+4. In the case timeline, follow the dispatch, lost response, reconciliation and verification. The booking should be verified before any delivery is recorded.
+5. Run `bun run demo:event delivered 5` in terminal C. Open **Performance** and inspect the shipment contributing to **Rescued**. This command inserts a separate synthetic carrier observation.
+
+To try human takeover, open case **1020** and the customer invitation at index 10. Ask for tomorrow morning, claim the case before confirmation, then change the request to evening. Add a private note, reply as the operator and resume automation. The corrected slot needs fresh confirmation. See the [full demo](docs/phase-4-demo.md) for investigation steps.
+
+Stop both services with Ctrl+C before running browser tests or starting the regular API.
+
+## Architecture
+
+The TypeScript monorepo runs a Next.js frontend, a Hono API on Bun and a background worker. PostgreSQL stores business state, job leases, request budgets and the event stream used to refresh the browser. The API and worker share the same orchestration and carrier client code.
+
+```mermaid
+flowchart TD
+    Web["Next.js · customer chat and operations desk"] -->|Portal requests| API["Hono API"]
+    API -->|Server-sent events| Web
+    Hook["Carrier webhook"] -->|Signal| API
+    API --> Core["Ingestion, conversations and execution"]
+    Worker["Worker · polling, reminders and recovery"] --> Core
+    Core --> Agent["Language extraction and policy planner"]
+    Agent -.->|Optional extraction| Model["OpenAI or OpenRouter"]
+    Core <--> DB[("PostgreSQL")]
+    Core --> Client["TMS client and shared rate limiter"]
+    Client <--> TMS["Carrier API or local fixture"]
+```
+
+### Where the implementation lives
+
+| Component | Responsibility |
+| --- | --- |
+| [Web app](apps/web/app) | Next.js 16, React 19 and Tailwind CSS. Customer chat at `/chat/{id}`, queue at `/ops`, case investigation at `/ops/cases/{id}` and performance at `/ops/metrics`. |
+| [Shared runtime](apps/backend/src/runtime.ts), [Bun launcher](apps/backend/src/index.ts) and [Vercel function](apps/backend/src/server.ts) | Both entry points initialize the tenant, database pool and [Hono routes](apps/backend/src/app.ts). Only the Bun launcher starts worker loops. |
+| [Ingestion](apps/backend/src/ingestion) and [TMS client](packages/tms-client/src/index.ts) | Scan carrier pages, verify webhook signals, fetch shipment state, check pincodes and send authorized mutations with timeouts and rate limits. |
+| [Channels](apps/backend/src/channels.ts) and [orchestration](apps/backend/src/orchestration) | Isolate web and evaluator sessions, persist messages, manage ownership, schedule reminders and advance confirmed plans. |
+| [Agent](packages/agent/src) and [contracts](packages/contracts/src) | Extract language and intent, validate typed inputs with Zod, apply scheduling and consent rules, and render local replies. The agent has no database or carrier client. |
+| [Executor](apps/backend/src/execution/execution.ts) | Record each authorized step, dispatch it, compare fresh evidence with the baseline and route uncertain results to review. |
+| [Database](packages/database/src) | Prisma 8 defines the schema and migration history. Parameterized `pg` queries implement transactions, locks, job claims, encrypted conversation storage and the shared quota. |
+| [Portal](apps/backend/src/portal) | Exchange invitations, enforce roles, handle takeover, publish scoped changes and compute metrics from consistent snapshots. |
+| [Evaluation](packages/evaluation/src), [tests](tests) and [CI](.github/workflows/ci.yml) | Replay labelled cases, compare actual effects with expected actions, inject faults and exercise the browser against a local carrier. |
+
+### Data model
+
+The [Prisma contract](packages/database/src/prisma/contract.prisma) defines the records below. The [migration chain](packages/database/migrations/app) adds the foundation, conversations, durable workflows and chat operations in that order.
+
+| Area | Main records and relationships |
+| --- | --- |
+| Intake | A `Tenant` scopes shipments by air waybill (AWB). Each `NDREvent` identifies a failed attempt and has a `RescueCase`. `SyncRun` and `IngestionReceipt` track scans and duplicates. |
+| Conversation | A case can have one `Conversation`. Ordered `Message` records preserve the transcript. `ConversationTurn` records the processing state and evidence for each input. |
+| Authorization | A versioned `ResolutionPlan` binds customer consent to an ordered set of `ResolutionStep` records. `ActionExecution` holds the write key, dispatch state, baseline and verification result. |
+| Background work | `Job` tracks availability, attempts, owner, lease expiry and generation. `RateLimitReservation` coordinates carrier traffic across processes. |
+| Support and visibility | `CustomerOptOut`, `Reminder`, `Escalation`, `Assignment` and `CaseNote` govern contact and ownership. `PortalGrant` controls access and `PortalChange` drives refreshes. |
+| Evidence | `TimelineEvent` records the operational history. `Outcome` stores observed delivery, failed reattempt and return events separately from the execution ledger. |
+
+## Rescue workflow
+
+### From a failed attempt to customer consent
+
+1. **Import and reconcile.** The worker scans open and closed NDR pages. A webhook queues a receipt for verification against the carrier feed. The ingestion pipeline deduplicates by tenant and carrier event ID, checks the AWB and creates a case. Polling and webhooks alone never contact the customer or authorize a change.
+2. **Check eligibility.** The worker fetches the shipment and checks the current event. A queued case moves to `READY_FOR_CONVERSATION`, `CLOSED` or `REVIEW`. An explicit conversation start rechecks for one unambiguous open event, an eligible shipment and no suppression.
+3. **Understand the request.** The [conversation service](apps/backend/src/orchestration/conversation.ts) saves the greeting and accepts ordered turns in English, Hindi, Hinglish or Tamil. Local rules are the default. An optional model receives restricted vocabulary and placeholders. The server checks the extracted evidence against the original message.
+4. **Propose a change.** The [planner](packages/agent/src/planner.ts) asks for missing information, checks serviceability and interprets dates in India Standard Time. The scheduling window covers today through three days ahead, excluding Sundays. The web flow checks whether the slot is still available at proposal, confirmation and dispatch.
+5. **Bind consent.** The [resolution service](apps/backend/src/orchestration/resolution.ts) records the proposal revision, action digest and ownership version. A valid confirmation links the inbound turn to that exact revision and creates the ordered steps in one transaction. A correction supersedes the pending proposal.
+
+### Dispatch and verification
+
+```mermaid
+flowchart TD
+    Plan["Confirmed plan"] --> Check{"Current owner, consent and eligibility?"}
+    Check -->|No| Hold["Stop unsent work and reassess"]
+    Check -->|Yes| Save["Save baseline and dispatch key"]
+    Save --> Send["Send one authorized step"]
+    Send -->|Response or timeout| Read["Read shipment and fresh timeline"]
+    Read --> Match{"Expected change verified?"}
+    Match -->|Yes| Verified["Mark step VERIFIED"]
+    Match -->|Pending| Retry["Schedule a bounded recheck"]
+    Retry --> Read
+    Match -->|Conflicting or exhausted| Review["Human review"]
+    Verified --> Next{"More steps?"}
+    Next -->|Yes| Check
+    Next -->|No| Reply["Report the verified result"]
+```
+
+For an address change followed by a reattempt, the executor verifies the address first. If scheduling then fails, the address stays verified and the reply explains that the slot remains unconfirmed. A recovery attempt must respect the existing ledger and any new consent requirements.
+
+| Action | Evidence required from the carrier |
+| --- | --- |
+| `reattempt` | New schedule event and matching status, date, slot and identifying note |
+| `address` | New address event and matching address line, landmark, city and pincode |
+| `payment-mode` | New payment-link event and `PREPAID_PENDING`. Settlement remains unknown. |
+| `rto` | Return-to-origin (RTO) confirmation with matching status and reason. Physical return is tracked separately. |
+| `opt-out` | New opt-out event and confirmed suppression flag |
+
+A successful HTTP response alone cannot establish the result. A lost response triggers reconciliation against the pre-dispatch state. An unresolved write can block later changes to that shipment. The carrier's deduplication window and exclusive authorship of unkeyed events remain unverified. See the [carrier contract](docs/api-contract.md) and [worker recovery procedures](docs/phase-3-runbook.md).
+
+### Background processing and human takeover
+
+- **Recovery.** Workers claim eligible jobs with PostgreSQL `FOR UPDATE SKIP LOCKED`. An expiring lease and incrementing generation prevent a stale worker from committing a later owner's result. The recovery loop reclaims expired jobs and resumes interrupted turns.
+- **Silence and STOP.** By default, a web conversation gets one reminder after 120 minutes, followed by another 120-minute observation window. Continued silence goes to review. STOP immediately suppresses further outreach, cancels pending work and records carrier opt-out as a separate operation.
+- **Ownership.** Operators can claim a case, inspect a masked transcript, add private notes and send web replies. Supervisors can transfer ownership. Claiming interrupts unsent automation. Reconciliation continues for dispatched work. Resume checks the latest message and ownership version before proposing a correction.
+- **Live updates.** Domain changes and portal notifications commit together. Server-sent events (SSE) carry scoped change identifiers. The browser fetches a fresh authorized snapshot, reconnects using a cursor and falls back to polling during interruptions.
+
+### How the dashboard counts results
+
+**Contacted** counts cases with visible or accepted outreach. **Resolved** counts eligible cases with a fully verified plan containing a reattempt, payment-mode change or RTO decision. An address update alone can leave scheduling open.
+
+**Rescue rate** divides mature shipments delivered after a verified recovery intervention by all mature eligible shipments. The first eligible matching NDR starts the window, seven days by default. Missing final observations remain unknown. With no final coverage the rate is unavailable. A trusted operator can run `bun run portal observe CASE_UUID` to read a later carrier timeline and import timestamped outcomes. See [metric definitions](docs/metrics.md) for filters, durations, reattempt success and final RTO.
+
+## Sandbox setup
+
+Use this path for regular development with an authorized carrier sandbox account. The [offline demo](#quick-start) is self-contained. Stop it first and use **fresh shells** so a test `DATABASE_URL` cannot override your development settings.
+
+### Configure the API and worker
+
+Create a separate development database and copy the template only if the root `.env` is absent.
+
+```powershell
+createdb -h 127.0.0.1 -p 5432 -U postgres rescue_dev
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Edit the private root `.env` using [the template](.env.example) and [configuration validator](apps/backend/src/config.ts). Bun loads the file for root scripts. Explicit process variables take precedence.
+
+| Settings | Values and behavior |
+| --- | --- |
+| `DATABASE_URL`, `TENANT_ID` | Point to `rescue_dev` and use a stable UUID for the operational tenant. Startup creates the tenant binding if absent. |
+| `MASTER_KEY`, `OPS_TOKEN`, `WEBHOOK_TOKEN` | Generate three independent 32-byte hex secrets. Keep them distinct from the carrier key. All API and worker replicas need the same master key to recover encrypted state. |
+| `TMS_BASE_URL`, `TMS_API_KEY` | Keep the fixed origin from the template. Supply a nonempty, authorized sandbox key. For health checks alone, use an inert placeholder, `WORKER_ENABLED=false` and only `dev:api`. |
+| `PORT`, `WEB_ORIGIN`, `PORTAL_API_ORIGIN` | Use `3001`, `http://127.0.0.1:3000` and `http://127.0.0.1:3001` locally. The last value overrides the standalone web server's local API target. |
+| `WORKER_ENABLED`, `WORKER_CONCURRENCY`, `WORKER_LEASE_MS` | Defaults are true, 4 slots and 60,000 ms. The lease must exceed twice `TMS_REQUEST_TIMEOUT_MS` (10,000 ms by default). |
+| `NDR_POLL_INTERVAL_MS`, `NDR_PAGE_SIZE`, `TMS_RATE_LIMIT_PER_MINUTE` | Defaults are 60,000 ms, 50 rows and a shared maximum of 30 attempts per rolling minute per key. The client honors carrier cooldowns. |
+| `AI_PROVIDER`, `AI_MODEL` | `local` needs no model key. For `openai`, set `AI_API_KEY` and a model such as `gpt-4.1-mini`. For `openrouter`, use `OPENROUTER_API_KEY` or `AI_API_KEY` and a slug such as `openai/gpt-4.1-mini`. |
+| `ALLOW_PREPAID`, `ENABLE_EVAL_HOOKS`, `ENABLE_LIVE_SANDBOX_TESTS`, `ENABLE_PAID_EVAL` | Leave all false for routine development. Prepaid permission applies to the deployment. Keep evaluator sessions isolated from operations. |
+| `REMINDER_DELAY_MINUTES`, `OBSERVATION_MINUTES`, `RESCUE_MATURITY_DAYS`, `LOG_LEVEL` | Defaults are 120, 120, 7 and `info`. Other log levels are `error` and `silent`. |
+
+To generate values locally, run `[guid]::NewGuid()` for the tenant and `node -p "require('node:crypto').randomBytes(32).toString('hex')"` once per secret in a private terminal. Keep secrets out of logs, Git and `NEXT_PUBLIC_*`. Preserve the master key across restarts.
+
+### Start services
+
+In the API shell, supply the same development URL as the root `.env` to the Prisma CLI and backfill. For an existing database, back it up and stop older workers before migrating.
+
+```powershell
+$env:DATABASE_URL = Read-Host 'Development PostgreSQL URL' -MaskInput
+bun run db:generate
 bun run db:deploy
-bun run dev
+bun run dev:api
 ```
 
-In a second terminal with OPS_TOKEN supplied privately, try the following.
+In a second shell, run `bun run dev:worker` **only with an authorized carrier key**. This command starts the worker even when `WORKER_ENABLED=false`. It polls the carrier and processes pending actions. Alternatively, `bun run dev` starts the API in watch mode with background work controlled by `WORKER_ENABLED`. Use one startup arrangement at a time.
+
+In the web shell, run the following and open invitations using the exact configured origin.
 
 ```powershell
-curl.exe -s http://127.0.0.1:3001/health/live
-curl.exe -s http://127.0.0.1:3001/health/ready
-$headers = @{Authorization = "Bearer $env:OPS_TOKEN"}
-Invoke-RestMethod -Headers $headers -Uri 'http://127.0.0.1:3001/api/ndr?status=open&limit=10'
-Invoke-RestMethod -Headers $headers -Method Post -Uri 'http://127.0.0.1:3001/api/ndr/sync'
+$env:PORTAL_API_ORIGIN = 'http://127.0.0.1:3001'
+bun run dev:web
 ```
 
-The sync returns a run ID. GET /api/sync-runs/{id} shows progress. With workers disabled the run stays queued. GET /api/ndr/{id} and GET /api/shipments/{awb}/timeline require the same ops token. List endpoints accept page and limit, with reason and status on the NDR list. POST /api/webhooks/tms/{opaqueToken} is reserved for HTTPS callbacks through a controlled proxy. No registration or provisioning runs at startup.
+### Check health and open a conversation
 
-Enable workers for scheduled polling, inbox reminders and autonomous turn recovery only with an authorized sandbox key. One ops tenant per process. Isolated evaluator sessions resolve the supplied credential separately. The TMS origin is fixed. The shared budget is at most 30 attempts in 60 seconds per API key. WORKER_LEASE_MS must exceed twice TMS_REQUEST_TIMEOUT_MS. See .env.example for poll cadence, page size, attempt cap and default port. If startup fails, check the settings, database grants, version and migration state. See [operations](docs/runbook.md) for safety limits and recovery.
+Use a separate private PowerShell session. The health endpoints are available without an operator token. The first checks the HTTP server. The second checks the database, tenant binding, credential block state and, when enabled, a worker heartbeat less than 120 seconds old.
 
-## Chat and model configuration
-
-Apply all four checked-in migrations and the backfill with `bun run db:deploy` before starting. The contract adds seven conversation tables and preserves existing cases. Keep MASTER_KEY stable. ENABLE_EVAL_HOOKS defaults to false. To run the evaluator, explicitly enable it on a sandbox-only instance. Use POST /api/eval/conversations followed by POST /api/eval/conversations/{id}/messages. The start request must contain its own TMS key. For the synthetic live smoke, follow [the separate opt-in procedure](docs/evaluation.md).
-
-With the ops Bearer token, POST /api/conversations with an awb, POST /api/conversations/{id}/messages with text, or GET the same path for redacted history. POST /api/conversations/{id}/claim and /resume are restricted to web conversations owned by the configured tenant. Web messages are stored locally. No WhatsApp delivery runs.
-
-For OpenRouter use `AI_PROVIDER=openrouter`, `AI_MODEL=openai/gpt-4.1-mini` and a private `OPENROUTER_API_KEY` or `AI_API_KEY`. The model receives the Phase 2 allowlisted input. Local rules retain control of confirmation and execution.
-
-AI_PROVIDER=local uses deterministic multilingual extraction and local templates. To use the optional schema-constrained provider, set AI_PROVIDER=openai, AI_MODEL=gpt-4.1-mini and supply AI_API_KEY privately. Defaults are AI_TIMEOUT_MS=15000 per attempt, AI_MAX_ATTEMPTS=2, AI_MAX_INPUT_CHARS=12000, CONVERSATION_TURN_TIMEOUT_MS=60000 and REMINDER_DELAY_MINUTES=120. Keep ALLOW_PREPAID=false unless the deployment is explicitly authorized for every brand it serves. This is a deployment policy, not a per-brand policy registry.
-
-## Repository map
-
-```text
-apps/backend/src/       app, config, boot, ingestion, execution, metrics
-packages/agent/src/     language, safety, optional AI SDK adapter, planning and replies
-packages/evaluation/    offline labelled replay
-packages/contracts/src/ Zod wire, extraction and action validators
-packages/database/      Prisma 8 contract, generated files, migrations, queue and limiter
-packages/tms-client/    injected HTTP transport, endpoint methods and scans
-scripts/                profile-pilot.ts and guarded sandbox-fixture.ts
-tests/                  unit, integration, faults, fake provider
-docs/                   discovery, data profile, contract, runbook, status
-.github/workflows/      ci.yml
+```powershell
+$base = 'http://127.0.0.1:3001'
+Invoke-RestMethod "$base/health/live"
+Invoke-RestMethod "$base/health/ready"
+$token = Read-Host 'OPS_TOKEN' -MaskInput
+$headers = @{ Authorization = "Bearer $token" }
+Invoke-RestMethod "$base/api/ndr?status=open&limit=10" -Headers $headers
 ```
 
-Build the customer chat and operations console separately with `bun run build:web`. For offline profiling place only the two UTF-8 JSONL files in ignored data/pilot and run `bun run pilot:profile data/pilot`. Never import this data as live requests. See [discovery](docs/discovery.md), [aggregate profile](docs/data-profile.md) and [gate results](docs/phase-1-status.md).
-Run `bun run pilot:replay` against a disposable test database to exercise all 300 labelled conversations. Live sandbox verification is documented separately.
+With the authorized sandbox running, start a web conversation for a known eligible **sandbox AWB**. The NDR list exposes internal IDs. The start route takes the carrier's AWB.
+
+```powershell
+$body = @{ awb = (Read-Host 'Eligible sandbox AWB') } | ConvertTo-Json
+$chat = Invoke-RestMethod "$base/api/conversations" -Method Post -Headers $headers -ContentType 'application/json' -Body $body
+```
+
+After verifying the identities, issue private invitations from the repository root. Run each command separately and open the copied link before copying the next.
+
+```powershell
+bun run portal invite operator Asha | Set-Clipboard
+bun run portal invite customer customer $chat.conversation_id | Set-Clipboard
+```
+
+Staff roles are `viewer`, `operator` and `supervisor`. Regular invitations expire in 15 minutes and can be exchanged once for a two-hour HttpOnly session. Customer links are scoped to one web conversation. The [portal API](docs/phase-4-api.md) describes cookie, origin, role and command checks.
+
+## Vercel services
+
+Use the repository root as the project root. [vercel.json](vercel.json) selects the first matching service and preserves the request path.
+
+| Public path | Handler |
+| --- | --- |
+| `/api/portal` and descendants | The `web` route handler forwards requests to `backend` through the runtime binding. Cookies, origin checks and event streams stay on the browser's origin. |
+| Other `/api` paths, `/health/live` and `/health/ready` | The `backend` Hono function applies its existing authorization and health checks. |
+| Remaining paths | `web` serves the portal pages and assets. The `docs` service is internal, with no public rewrite or callers. |
+
+1. Use Node.js 24 and the pinned Bun version. Install workspaces with `bun install --frozen-lockfile` and apply the [migrations and backfill](#start-services) separately to the intended environment. Builds never run migrations.
+2. Configure `DATABASE_URL`, `TENANT_ID`, `MASTER_KEY`, `OPS_TOKEN`, `WEBHOOK_TOKEN`, `TMS_API_KEY` and the exact public HTTPS `WEB_ORIGIN` without a trailing slash. Match the origin to each environment. Keep `ENABLE_EVAL_HOOKS=false` outside isolated evaluation. See [sandbox setup](#sandbox-setup) for key requirements.
+3. Let Vercel inject `BACKEND_URL` into `web`. Leave it out of project settings and local files. `PORTAL_API_ORIGIN` is only for running Next.js separately. Leave `PORT` unset when running all services together.
+4. Run `bun run worker` separately on a supervised host with the same tenant, credentials and database. This process polls the carrier and executes queued actions. Keep `WORKER_ENABLED=true` for readiness to require a fresh heartbeat. For isolated HTTP checks without a worker, set it to `false`.
+
+From the repository root, run `vercel dev` or `vercel dev --local` for an unlinked checkout with locally supplied settings. Match `WEB_ORIGIN` to the CLI's browser URL. Verify `/ops` and `/health/live` return 200, `/docs` returns 404, and `/api/portal/ops/events` without a session returns 401 against a migrated database. Check `/health/ready` after starting the worker.
+
+## API reference
+
+The Next.js route handler forwards only `/api/portal/*`. With standalone local servers, send health, webhook, operator and evaluator requests directly to Hono on `127.0.0.1:3001`. The web server alone cannot run background recovery.
+
+| Access | Method and path | Purpose |
+| --- | --- | --- |
+| Public health | `GET /health/live`, `GET /health/ready` | Process and dependency checks |
+| Webhook token | `POST /api/webhooks/tms/{opaqueToken}` | Validate the signal and queue carrier verification |
+| Ops bearer | `POST /api/ndr/sync`, `GET /api/sync-runs/{id}` | Queue a scan and inspect its progress |
+| Ops bearer | `GET /api/ndr`, `GET /api/ndr/{id}`, `GET /api/shipments/{awb}/timeline` | Filter NDRs by reason or status and inspect recorded events |
+| Ops bearer | `POST /api/conversations`, `GET` or `POST /api/conversations/{id}/messages` | Start with `{"awb":"..."}`, read redacted history or submit `{"text":"..."}` |
+| Ops bearer | `POST /api/conversations/{id}/claim` or `/resume` | Pause or resume an eligible web conversation |
+| Ops bearer | `GET /api/workflows/{view}` where `view` is `metrics`, `pending`, `dead`, `unresolved` or `reviews` | Inspect job health, outstanding actions and escalations |
+| Ops bearer | `GET /api/workflows/shipments/{id}/trace` or `/timeline` | Reconstruct the workflow using an internal shipment UUID |
+| Portal session | `POST /api/portal/exchange`, then `/api/portal/chat/*` and `/api/portal/ops/*` | Exchange a single-use invitation, load snapshots, stream updates and issue role-checked commands |
+| Isolated evaluator | `POST /api/eval/conversations`, `POST /api/eval/conversations/{id}/messages` | Start with `awb` and `tms_api_key`, then send turns using the returned conversation ID |
+
+Operator requests use `Authorization: Bearer <OPS_TOKEN>`. For retries of the same conversation message, reuse its `Idempotency-Key`. Give each new turn a new key. Portal requests use a session cookie and portal POSTs require the exact origin, JSON and `X-Rescue: 1`. A portal message response of `202` means the input was stored. Read the updated conversation for the result.
+
+The evaluator routes return 404 unless `ENABLE_EVAL_HOOKS=true`. Enable them only on a controlled sandbox instance. Treat evaluator conversation IDs as secrets. See [request examples](docs/evaluation.md), [security controls](docs/security.md) and [operator recovery commands](docs/phase-3-runbook.md).
+
+### Inspect a stalled case
+
+Use the authenticated PowerShell session from [sandbox setup](#sandbox-setup). These calls only read operational state.
+
+```powershell
+$workflow = "$base/api/workflows"
+Invoke-RestMethod "$workflow/metrics" -Headers $headers
+$pending = (Invoke-RestMethod "$workflow/unresolved" -Headers $headers).items
+if ($pending.Count -gt 0) {
+    $shipment = $pending[0].shipment
+    Invoke-RestMethod "$workflow/shipments/$shipment/trace" -Headers $headers
+    Invoke-RestMethod "$workflow/shipments/$shipment/timeline" -Headers $headers
+}
+```
+
+Start with worker freshness, queue age and remaining carrier budget. Then compare the confirmed revision, dispatch and reconciliation events for the affected shipment. [Diagnostics](apps/backend/src/diagnostics.ts) reconstruct traces from committed events and track process-local counters for lease losses, model usage, authentication failures and SSE reconnects. Use the response's `X-Request-ID` to correlate HTTP logs. Keep tokens, AWBs and customer messages out of incident reports.
+
+## Testing and evaluation
+
+Run checks from the root with the [quick start](#quick-start) test environment. For browser tests, stop other services on ports 3000 and 3001 and build the web app first. Windows uses installed Chrome. On Linux, install Chromium with `node node_modules/@playwright/test/cli.js install --with-deps chromium`.
+
+| Command | Coverage |
+| --- | --- |
+| `bun run lint` and `bun run typecheck` | Backend and shared TypeScript checks |
+| `bun run --cwd apps/web lint` and `bun run --cwd apps/web check-types` | Frontend lint and type checks |
+| `bun run build` and `bun run build:web` | Backend and frontend builds, respectively |
+| `bun run test` | Unit tests for parsing, policy, calendar, carrier evidence and more |
+| `bun run test:upgrade` | Migration and preservation of legacy data. Requires its own empty loopback `*_test` database. |
+| `bun run test:integration` and `bun run test:faults` | Database, HTTP, isolation, consent, throttling and provider failures |
+| `bun run test:workflows` and `bun run test:crash` | Durable actions, reminders, restart behavior and lost responses |
+| `bun run test:e2e` | Playwright launches the synthetic API, worker, carrier and built Next.js app |
+| `bun run test:regression` | Runs unit, integration, fault, workflow, crash, synthetic evaluation and browser suites in sequence |
+| `bun run security:scan` and `bun audit --audit-level high` | Local release scan and registry-dependent dependency audit |
+
+### Reproduce an evaluation
+
+For synthetic fixtures, use a migrated test database and run the following.
+
+```powershell
+bun run eval:validate --source synthetic
+bun run eval:smoke
+bun run eval:report
+```
+
+The [evaluation runner](packages/evaluation/src/runner) replays inputs through the real conversation and execution code with a fixture transport. It compares committed carrier effects, the consent record and the verified ledger against the expected outcome. Reports and checkpoints stay under `data/reports/evaluation/{run-id}/`.
+
+For authorized private replay, place `ndr_events.jsonl` and `sample_conversations.jsonl` in the ignored `data/pilot/` directory. Run `bun run eval:profile`, `bun run eval:validate`, `bun run eval:run` and `bun run eval:report` in order. Use `bun run eval:load` for feed load testing. Keep pilot data out of live requests.
+
+The [recorded deterministic run](docs/evaluation-results.md) matched **300 of 300** pilot outcomes, verified **224 of 224** required fixture writes and handled **15 of 15** STOP cases. The pilot had already been used during development. These figures measure regression behavior on a simulated carrier. Live delivery rates, incremental savings and human language quality remain unmeasured. See the [methodology](docs/evaluation.md), [aggregate JSON](docs/evaluation-results.json) and [verification record](docs/phase-5-status.md).
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Wrong Bun version | Use `Get-Command bun -All` to find competing installations. Confirm `bun --version` prints 1.4.0 in each shell. |
+| Prisma reports a missing connection or tables | Set `$env:DATABASE_URL` in the current shell and run the root database scripts against the intended database. Check the server version, credentials and schema permissions. |
+| API reports invalid configuration | Check the UUID, distinct secrets, nonempty TMS key, exact web origin without a trailing slash, and lease duration. The demo uses its own configuration. |
+| Readiness returns 503 or sync stays queued | Check the database, tenant credential status and worker heartbeat. An API-only process cannot drain the scheduled queue by itself. |
+| Portal rejects access or updates stall | Use a fresh invitation, check the exact host and port, verify the runtime API target and allow unbuffered SSE. Check the authenticated polling fallback. |
+| Booking status is uncertain | Inspect the shipment trace, timeline and unresolved ledger entries. Follow the [reconciliation runbook](docs/phase-3-runbook.md) before attempting another change. |
+| Browser suite fails at startup | Use a migrated loopback test database, free both ports, check Chrome or Chromium and run `bun run build:web` first. |
+
+For further detail, see the [problem and assumptions](docs/discovery.md), [pilot data profile](docs/data-profile.md), [conversation design](docs/conversation-design.md), [operations runbook](docs/runbook.md) and [submission walkthrough](docs/submission-readiness.md).

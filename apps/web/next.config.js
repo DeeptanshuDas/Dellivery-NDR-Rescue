@@ -23,15 +23,5 @@ const nextConfig = {
       },
     ];
   },
-  async rewrites() {
-    return [
-      {
-        source: "/api/portal/:path*",
-        destination:
-          (process.env.PORTAL_API_ORIGIN || "http://127.0.0.1:3001") +
-          "/api/portal/:path*",
-      },
-    ];
-  },
 };
 export default nextConfig;

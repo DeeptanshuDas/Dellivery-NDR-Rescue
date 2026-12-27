@@ -49,7 +49,7 @@ Use Ctrl+C in each service terminal when finished. The demo does not call the ex
 
 ## Deployment
 
-Apply all four Prisma migrations and the trigger/backfill step using `bun run db:deploy`. The existing Phase 4 migration adds grants, outbox changes, assignments, notes, observed outcomes and supporting fields. No reset is required. Keep the Phase 3 master key and database configuration consistent across processes. Use a dedicated operational tenant and separate evaluation and demo tenants. Configure the private `PORTAL_API_ORIGIN` before building Next and the exact public HTTPS `WEB_ORIGIN` on the API. Rebuild after changing the proxy target. See [streaming and authentication](phase-4-api.md).
+Apply all four Prisma migrations and the trigger/backfill step using `bun run db:deploy`. The existing Phase 4 migration adds grants, outbox changes, assignments, notes, observed outcomes and supporting fields. No reset is required. Keep the Phase 3 master key and database configuration consistent across processes. Use a dedicated operational tenant and separate evaluation and demo tenants. Set the exact public HTTPS `WEB_ORIGIN` on the API. The Next.js route handler reads the Vercel binding at runtime. Use `PORTAL_API_ORIGIN` only for a standalone local server. See [streaming and authentication](phase-4-api.md).
 
 For local development use `bun run dev:api`, `bun run dev:worker` and `bun run dev:web` in separate shells with the same configuration. The real worker polls the configured carrier. Only start it with an authorized account. The standalone API disables the background loop. Keep evaluation hooks off on the operational deployment.
 

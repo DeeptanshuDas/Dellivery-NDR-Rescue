@@ -36,8 +36,8 @@ Stop on any nonzero exit. The regression wrapper runs unit, integration, faults,
 
 | Scope | Configuration and responsibility |
 |---|---|
-| Web build | PORTAL_API_ORIGIN is the server-side rewrite target. Only /api/portal/* is forwarded by the checked-in Next configuration. Verify the owner already routes the separate /api/eval/* and /health/* surfaces to Hono. The frontend alone does not serve them. No provider keys belong in NEXT_PUBLIC variables. |
-| Hono | PORT, WEB_ORIGIN, DATABASE_URL, TENANT_ID, MASTER_KEY, OPS_TOKEN, WEBHOOK_TOKEN, ENABLE_EVAL_HOOKS and LOG_LEVEL. Supply distinct private random 32-byte hex secrets and a UUID. Use one exact HTTPS origin. The server binds loopback, so verify existing proxy reachability. |
+| Web runtime | The [Vercel services configuration](../README.md#vercel-services) routes /api/portal/* through a Next.js function using the injected BACKEND_URL. PORTAL_API_ORIGIN is a standalone local override. Keep provider keys out of NEXT_PUBLIC variables. |
+| Hono | WEB_ORIGIN, DATABASE_URL, TENANT_ID, MASTER_KEY, OPS_TOKEN, WEBHOOK_TOKEN, ENABLE_EVAL_HOOKS and LOG_LEVEL. Supply distinct private random 32-byte hex secrets and a UUID. Use one exact HTTPS origin. Only the standalone Bun launcher binds a loopback PORT. |
 | API and worker | Share the database, tenant, master and credential mapping. Each process caps its database pool at 12 with a five-second connection timeout. Budget across replicas. TMS_BASE_URL is fixed. TMS_API_KEY, TMS_RATE_LIMIT_PER_MINUTE, TMS_REQUEST_TIMEOUT_MS and TMS_MAX_ATTEMPTS stay server-side. |
 | Background work | WORKER_ENABLED, WORKER_CONCURRENCY, WORKER_POLL_MS, WORKER_LEASE_MS, WORKER_RECOVERY_MS, WORKER_DRAIN_MS, NDR_POLL_INTERVAL_MS, NDR_PAGE_SIZE, REMINDER_DELAY_MINUTES, OBSERVATION_MINUTES and RESCUE_MATURITY_DAYS. Keep lease longer than twice the carrier request timeout. |
 | Policy | ALLOW_PREPAID defaults false. AI_PROVIDER defaults local. AI_MODEL, AI_API_KEY or OPENROUTER_API_KEY, AI_TIMEOUT_MS, AI_MAX_ATTEMPTS, AI_MAX_INPUT_CHARS and CONVERSATION_TURN_TIMEOUT_MS belong only to backend processes. |

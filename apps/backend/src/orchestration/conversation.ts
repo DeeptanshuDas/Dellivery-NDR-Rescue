@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { runtime } from "../diagnostics";
 import { type Pipeline, eligible } from "../ingestion/ingestion";
 import {
@@ -611,7 +612,7 @@ export class Conversations {
         });
         if (result) return result;
         if (this.options.waitForWorker || !(await this.pump(id)))
-          await Bun.sleep(35);
+          await sleep(35);
       }
       throw Error("TIMEOUT");
     };

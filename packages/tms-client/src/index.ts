@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { createHmac } from "node:crypto";
 import { z } from "zod";
 import { page, shipment, pin, token, validate, type Action } from "contracts";
@@ -125,7 +126,7 @@ export class Client {
     const wait = async (ms: number) => {
       if (this.now() + ms >= deadline || o.signal?.aborted)
         throw new TmsError("budget", endpoint, 0, true);
-      if (ms > 0) await (o.sleep ?? Bun.sleep)(ms);
+      if (ms > 0) await (o.sleep ?? sleep)(ms);
     };
     for (let attempt = 1; ; attempt++) {
       const start = this.now();
