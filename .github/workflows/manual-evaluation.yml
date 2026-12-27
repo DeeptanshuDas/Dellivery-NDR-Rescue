@@ -1,0 +1,52 @@
+name: Authorized isolated evaluation
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Choose one authorized live check
+        type: choice
+        options: [disabled, model, sandbox]
+        default: disabled
+        required: true
+permissions:
+  contents: read
+jobs:
+  isolated:
+    if: inputs.target != 'disabled' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: runner
+          POSTGRES_PASSWORD: isolated_test
+          POSTGRES_DB: rescue_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U runner -d rescue_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://runner:isolated_test@127.0.0.1:5432/rescue_test
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - run: bun install --frozen-lockfile
+      - run: bun run db:migrate
+      - if: inputs.target == 'model'
+        env:
+          ENABLE_PAID_EVAL: 'true'
+          EVAL_MODEL_KEY: ${{ secrets.EVAL_MODEL_KEY }}
+          EVAL_MODEL_NAME: ${{ vars.EVAL_MODEL_NAME }}
+          EVAL_PROVIDER: ${{ vars.EVAL_PROVIDER }}
+        run: bun run eval:run --source synthetic --mode model --limit 4 --calls 8 --concurrency 1 --seconds 180
+      - if: inputs.target == 'sandbox'
+        env:
+          ENABLE_LIVE_SANDBOX_TESTS: 'true'
+        run: bun run eval:sandbox

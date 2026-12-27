@@ -8,11 +8,16 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "prisma": "8.0.1"
+    "prisma": "8.0.1",
+    "@types/bun": "latest"
   },
   "exports": "./src/index.ts",
   "dependencies": {
     "zod": "4.6.7",
     "pg": "8.23.1"
+  },
+  "module": "src/index.ts",
+  "peerDependencies": {
+    "typescript": "^5"
   }
 }

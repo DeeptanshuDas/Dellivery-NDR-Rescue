@@ -5,6 +5,13 @@ capabilities {
 }
 
 model Tenant {
+  environment String @default("operational")
+  publication Int @default(0)
+  grants PortalGrant[]
+  changes PortalChange[]
+  blocked DateTime?
+  heartbeat DateTime?
+  stale Int @default(0)
   id String @id
   rowsShipment Shipment[]
   rowsNDREvent NDREvent[]
@@ -18,6 +25,9 @@ model Tenant {
 }
 
 model Shipment {
+  brand String?
+  observations Outcome[]
+  suppressions CustomerOptOut[]
   id String @id
   tenant String
   account Tenant @relation(fields: [tenant], references: [id])
@@ -33,6 +43,7 @@ model Shipment {
 }
 
 model NDREvent {
+ @@index([tenant,occurred,id])
   id String @id
   tenant String
   account Tenant @relation(fields: [tenant], references: [id])
@@ -49,6 +60,9 @@ model NDREvent {
 }
 
 model RescueCase {
+ @@index([tenant,created,id])
+  sessions Conversation[]
+  @@unique([tenant, id])
   id String @id
   tenant String
   account Tenant @relation(fields: [tenant], references: [id])
@@ -89,6 +103,11 @@ model SyncRun {
 }
 
 model Job {
+  priority Int @default(0)
+  maximum Int @default(5)
+  failures Int @default(0)
+  @@index([status, available, priority])
+  @@index([status, expires])
   id String @id
   tenant String
   account Tenant @relation(fields: [tenant], references: [id])
@@ -108,6 +127,15 @@ model Job {
 }
 
 model ActionExecution {
+  dispatched DateTime?
+  deadline DateTime?
+  nextCheck DateTime?
+  verified DateTime?
+  checks Int @default(0)
+  reason String?
+  @@index([tenant,status,nextCheck])
+  steps ResolutionStep[]
+  @@unique([tenant, id])
   id String @id
   tenant String
   account Tenant @relation(fields: [tenant], references: [id])
@@ -150,4 +178,204 @@ model RateLimitReservation {
   id String @id
   slots String
   cooldown String
+}
+model Conversation {
+ assignee String?
+ grants PortalGrant[]
+ notes CaseNote[]
+ intervals Assignment[]
+ id String @id
+ tenant String
+ rescue String
+ parent RescueCase @relation(fields: [tenant,rescue], references: [tenant,id])
+ channel String
+ language String
+ state String
+ owner String @default("BOT")
+ fence Int @default(0)
+ version Int @default(0)
+ revision Int @default(0)
+ sequence Int @default(0)
+ turns Int @default(0)
+ context String
+ created DateTime @default(now())
+ expires DateTime
+ closed DateTime?
+ messages Message[]
+ requests ConversationTurn[]
+ plans ResolutionPlan[]
+ escalations Escalation[]
+ @@unique([tenant,id])
+ @@unique([tenant,rescue])
+}
+model Message {
+ clientId String?
+ actor String?
+ @@unique([tenant,conversation,clientId])
+ cycles Reminder[]
+ delivery String @default("VISIBLE")
+ receipt String?
+ accepted DateTime?
+ @@unique([tenant,conversation,id])
+ id String @id
+ tenant String
+ conversation String
+ session Conversation @relation(fields:[tenant,conversation],references:[tenant,id])
+ direction String
+ sequence Int
+ encrypted String
+ redacted String
+ language String
+ created DateTime @default(now())
+ @@unique([tenant,conversation,sequence])
+}
+model ConversationTurn {
+ id String @id
+ tenant String
+ conversation String
+ session Conversation @relation(fields:[tenant,conversation],references:[tenant,id])
+ ordinal Int
+ source String
+ inbound Int
+ outbound Int?
+ status String
+ generation Int @default(0)
+ lease DateTime?
+ expected Int
+ outcome String?
+ created DateTime @default(now())
+ completed DateTime?
+ plans ResolutionPlan[]
+ @@unique([tenant,id])
+ @@unique([tenant,conversation,source])
+ @@unique([tenant,conversation,ordinal])
+ @@index([status,lease])
+}
+model ResolutionPlan {
+ id String @id
+ tenant String
+ conversation String
+ session Conversation @relation(fields:[tenant,conversation],references:[tenant,id])
+ revision Int
+ status String
+ payload String
+ digest String
+ fence Int
+ evidence String?
+ turn ConversationTurn? @relation(fields:[tenant,evidence],references:[tenant,id])
+ consent String?
+ confirmed DateTime?
+ steps ResolutionStep[]
+ @@unique([tenant,id])
+ @@unique([tenant,conversation,revision])
+}
+model ResolutionStep {
+ id String @id
+ tenant String
+ plan String
+ parent ResolutionPlan @relation(fields:[tenant,plan],references:[tenant,id])
+ ordinal Int
+ kind String
+ status String
+ execution String?
+ ledger ActionExecution? @relation(fields:[tenant,execution],references:[tenant,id])
+ verified DateTime?
+ @@unique([tenant,plan,ordinal])
+ @@unique([tenant,execution])
+}
+model CustomerOptOut {
+ id String @id
+ tenant String
+ shipment String
+ parcel Shipment @relation(fields:[tenant,shipment],references:[tenant,id])
+ source String
+ recorded DateTime @default(now())
+ synced DateTime?
+ @@unique([tenant,shipment])
+}
+model Reminder {
+ id String @id
+ tenant String
+ conversation String
+ initial String
+ outreach Message @relation(fields:[tenant,conversation,initial],references:[tenant,conversation,id])
+ due DateTime
+ status String @default("PENDING")
+ reason String?
+ sent DateTime?
+ @@unique([tenant,initial])
+ @@index([tenant,status,due])
+}
+model Escalation {
+ active String?
+ owner String?
+ evidence String?
+ updated DateTime @default(now())
+ @@unique([tenant,conversation,active])
+ id String @id
+ tenant String
+ conversation String
+ session Conversation @relation(fields:[tenant,conversation],references:[tenant,id])
+ reason String
+ fence Int
+ status String @default("OPEN")
+ created DateTime @default(now())
+ @@unique([tenant,conversation,fence])
+}
+model PortalGrant {
+ id String @id
+ tenant String
+ account Tenant @relation(fields:[tenant],references:[id])
+ conversation String?
+ session Conversation? @relation(fields:[tenant,conversation],references:[tenant,id])
+ role String
+ actor String
+ purpose String
+ expires DateTime
+ revoked DateTime?
+ seen DateTime @default(now())
+ @@index([tenant,actor,seen])
+}
+model PortalChange {
+ id String @id
+ tenant String
+ account Tenant @relation(fields:[tenant],references:[id])
+ conversation String?
+ topic String
+ aggregate String
+ version Int?
+ created DateTime @default(now())
+ @@unique([tenant,version])
+ @@index([tenant,conversation,version])
+}
+model Assignment {
+ id String @id
+ tenant String
+ conversation String
+ session Conversation @relation(fields:[tenant,conversation],references:[tenant,id])
+ actor String
+ version Int
+ started DateTime @default(now())
+ ended DateTime?
+ @@unique([tenant,conversation,version])
+}
+model CaseNote {
+ id String @id
+ tenant String
+ conversation String
+ session Conversation @relation(fields:[tenant,conversation],references:[tenant,id])
+ actor String
+ encrypted String
+ created DateTime @default(now())
+ @@index([tenant,conversation,created])
+}
+model Outcome {
+ id String @id
+ tenant String
+ shipment String
+ parcel Shipment @relation(fields:[tenant,shipment],references:[tenant,id])
+ kind String
+ occurred DateTime
+ observed DateTime @default(now())
+ @@unique([tenant,shipment,kind,occurred])
 }

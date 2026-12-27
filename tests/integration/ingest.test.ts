@@ -66,6 +66,26 @@ test("40 pages durably persist 2000 cases", async () => {
   f.items = events(2000);
   await p.syncOpenNdrs();
   await p.work();
+  // The provider allows 30 pages per minute. The worker releases the lease during cooldown.
+  const deferred = (
+    await db.query(
+      `select failures, status, expires,available>now()+interval '50 seconds' as delayed from "Job" where tenant=$1 and kind='open'`,
+      [t],
+    )
+  ).rows[0];
+  expect(deferred).toEqual({
+    failures: 0,
+    status: "RETRY_WAIT",
+    expires: null,
+    delayed: true,
+  });
+  f.time += 60000;
+  await db.query(
+    `update "Job" set available=now() where tenant=$1 and kind='open'`,
+    [t],
+  );
+  await p.work();
+  expect(f.calls.filter((c) => c.path.endsWith("/ndr"))).toHaveLength(41);
   expect(
     (
       await db.query(

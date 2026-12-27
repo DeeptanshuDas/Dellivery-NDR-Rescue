@@ -1,0 +1,9 @@
+{
+  "name": "rescue-evaluation",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "rescue-agent": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

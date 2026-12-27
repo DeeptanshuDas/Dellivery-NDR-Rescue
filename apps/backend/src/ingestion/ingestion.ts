@@ -1,3 +1,5 @@
+import { runtime } from "../diagnostics";
+import { observe } from "./outcomes";
 import {
   Database,
   uuid,
@@ -9,6 +11,7 @@ import {
   renew,
   completeJob,
   failOrDeferJob,
+  scheduleRetry,
   type Tx,
   type Job,
 } from "database";
@@ -25,14 +28,36 @@ const reasons = [
 export const eligible = (status: string) =>
   ["NDR", "ndr", "delivery_failed"].includes(status);
 const terminal = (status: string) =>
-  ["delivered", "rto", "returned", "cancelled", "opted_out"].includes(
-    status?.toLowerCase(),
-  );
+  [
+    "delivered",
+    "rto_confirmed",
+    "rto",
+    "returned",
+    "cancelled",
+    "opted_out",
+  ].includes(status?.toLowerCase());
 export const resolveEventIdentity = (x: Event) => x.ndr_id;
 export function normalizeNdrEvent(value: unknown) {
   const r = event.safeParse(value);
   if (!r.success) throw Error("INVALID_NDR");
   return r.data;
+}
+async function closeOutreach(c: Tx, t: string, shipment: string) {
+  const rows = await c.query(
+    `select v.id from "Conversation" v join "RescueCase" r on (v.tenant,v.rescue)=(r.tenant,r.id)
+ where r.tenant=$1 and r.shipment=$2 and r.status='CLOSED' order by v.id for update of v`,
+    [t, shipment],
+  );
+  for (const { id } of rows.rows) {
+    await c.query(
+      `update "Reminder" set status='CANCELLED',reason='CLOSURE' where tenant=$1 and conversation=$2 and status in ('PENDING','QUEUED')`,
+      [t, id],
+    );
+    await c.query(
+      `update "Job" set status='CANCELLED',error='CLOSURE' where tenant=$1 and ref=$2 and kind in ('reminder','silence') and status in ('READY','RETRY_WAIT')`,
+      [t, id],
+    );
+  }
 }
 export class Pipeline {
   constructor(
@@ -123,6 +148,7 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
         [t, row.id],
       );
     }
+    if (row.status === "closed") await closeOutreach(c, t, parcel.id);
     if (row.status === "closed")
       await recordTimelineEvent(c, t, parcel.id, "feed", "CLOSED", row.id);
     return row.id;
@@ -154,12 +180,21 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
     return this.schedule("closed");
   }
   private async scan(j: Job, status: "open" | "closed") {
-    let pages = 0,
-      total = 0;
-    for await (const rows of this.client.pages({
-      status,
-      per_page: this.size,
-    })) {
+    const previous = (
+      await this.db.query(
+        'select pages,total,error from "SyncRun" where tenant=$1 and id=$2',
+        [j.tenant, j.ref],
+      )
+    ).rows[0];
+    let pages = previous.error === "throttle" ? previous.pages : 0,
+      total = pages ? previous.total : 0;
+    for await (const rows of this.client.forJob(j.signal).pages(
+      {
+        status,
+        per_page: this.size,
+      },
+      pages + 1,
+    )) {
       await this.db.tx(async (c) => {
         await guard(c, j);
         for (const x of rows) await this.ingestNdrEvent(c, x, status);
@@ -171,15 +206,21 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
       });
     }
     await this.db.tx(async (c) => {
-      await completeJob(c, j);
+      await guard(c, j);
       await c.query(
         `update "SyncRun" set status='SUCCEEDED',finished=now(),error=null where tenant=$1 and id=$2`,
         [j.tenant, j.ref],
       );
+      await completeJob(c, j);
     });
   }
-  async matches(awb: string, id: string, status: "open" | "closed") {
-    for await (const x of this.client.iterateNdrEvents({
+  async matches(
+    awb: string,
+    id: string,
+    status: "open" | "closed",
+    signal?: AbortSignal,
+  ) {
+    for await (const x of this.client.forJob(signal).iterateNdrEvents({
       awb,
       status,
       per_page: this.size,
@@ -194,8 +235,8 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
         args,
       )
     ).rows[0].identity.split("/");
-    const open = await this.matches(awb, id, "open"),
-      x = open ?? (await this.matches(awb, id, "closed"));
+    const open = await this.matches(awb, id, "open", j.signal),
+      x = open ?? (await this.matches(awb, id, "closed", j.signal));
     if (!x) throw Error("UNVERIFIED");
     await this.db.tx(async (c) => {
       await guard(c, j);
@@ -221,13 +262,16 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
     const snapshot =
       row.fresh && row.cached
         ? { status: row.cached }
-        : await this.client.getShipment(row.awb);
-    const open = await this.matches(row.awb, row.source, "open");
-    const closed = !open && (await this.matches(row.awb, row.source, "closed"));
+        : await this.client.forJob(j.signal).getShipment(row.awb);
+    const open = await this.matches(row.awb, row.source, "open", j.signal);
+    const closed =
+      !open && (await this.matches(row.awb, row.source, "closed", j.signal));
     if (!open && !closed) throw Error("UNVERIFIED");
     await this.db.tx(async (c) => {
       await guard(c, j);
       if (closed) await this.ingestNdrEvent(c, closed, "closed");
+      if ("timeline" in snapshot)
+        await observe(c, j.tenant, row.shipment, snapshot);
       const current = (
         await c.query(
           'select status,verified from "Shipment" where tenant=$1 and id=$2 for update',
@@ -273,6 +317,8 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
         "ENRICHED",
         j.ref,
       );
+      if (terminal(current.status))
+        await closeOutreach(c, j.tenant, row.shipment);
       if (r.rowCount || terminal(current.status))
         await recordTimelineEvent(
           c,
@@ -285,8 +331,8 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
       await completeJob(c, j);
     });
   }
-  async work(execute?: (j: Job) => Promise<void>) {
-    const j = await claimJob(this.db, this.tenant, this.lease);
+  async work(execute?: (j: Job) => Promise<void>, action?: string) {
+    const j = await claimJob(this.db, this.tenant, this.lease, action);
     if (!j) return false;
     const start = Date.now();
     const report = (outcome: string) =>
@@ -299,26 +345,48 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
         elapsed: Date.now() - start,
         outcome,
       });
+    const controller = new AbortController();
+    j.signal = controller.signal;
     const timer = setInterval(
-      () => void renew(this.db, j, this.lease).catch(() => false),
+      () =>
+        void renew(this.db, j, this.lease)
+          .then((ok) => {
+            if (!ok) {
+              runtime.lease_losses++;
+              controller.abort();
+            } else runtime.lease_renewals++;
+          })
+          .catch(() => controller.abort()),
       this.lease / 3,
     );
     try {
-      if (j.attempts > 5) throw Error("EXHAUSTED");
       if (j.kind === "open" || j.kind === "closed") await this.scan(j, j.kind);
       else if (j.kind === "hook") await this.verifySignal(j);
       else if (j.kind === "enrich") await this.enrichShipment(j);
-      else if (j.kind === "action" && execute) await execute(j);
+      else if (["action", "reconcile"].includes(j.kind) && execute)
+        await execute(j);
       else throw Error("UNKNOWN_JOB");
       report("succeeded");
     } catch (e) {
       const reason = e instanceof TmsError ? e.category : "processing";
       report(reason);
+      if (e instanceof Error && e.message === "LEASE_LOST") {
+        await this.db.query('update "Tenant" set stale=stale+1 where id=$1', [
+          j.tenant,
+        ]);
+        return true;
+      }
       await this.db.tx(async (c) => {
-        await failOrDeferJob(c, j, reason);
-        if (j.kind === "action" || j.kind === "enrich") {
+        const throttle = e instanceof TmsError && e.category === "throttle";
+        const dead = !throttle && j.failures + 1 >= j.maximum;
+        if (e instanceof TmsError && e.category === "auth")
+          await c.query('update "Tenant" set blocked=now() where id=$1', [
+            j.tenant,
+          ]);
+        await guard(c, j);
+        if (["action", "reconcile", "enrich"].includes(j.kind)) {
           const table =
-            j.kind === "action" ? '"ActionExecution"' : '"NDREvent"';
+            j.kind !== "enrich" ? '"ActionExecution"' : '"NDREvent"';
           const record = await c.query(
             "select shipment from " + table + " where tenant=$1 and id=$2",
             [j.tenant, j.ref],
@@ -329,21 +397,16 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
               j.tenant,
               record.rows[0].shipment,
               "worker",
-              j.attempts >= 5 ? "DEAD" : "RETRY_" + j.attempts,
+              dead ? "DEAD" : "RETRY_" + j.attempts,
               j.ref,
             );
         }
         if (j.kind === "open" || j.kind === "closed")
           await c.query(
             `update "SyncRun" set status=$3,error=$4,finished=case when $3='FAILED' then now() end where tenant=$1 and id=$2`,
-            [
-              j.tenant,
-              j.ref,
-              j.attempts >= 5 ? "FAILED" : "RETRY_WAIT",
-              reason,
-            ],
+            [j.tenant, j.ref, dead ? "FAILED" : "RETRY_WAIT", reason],
           );
-        if (j.kind === "action" && j.attempts >= 5) {
+        if (["action", "reconcile"].includes(j.kind) && dead) {
           const result = await c.query(
             `update "ActionExecution" set status='NEEDS_REVIEW' where tenant=$1 and id=$2 and status not in ('VERIFIED','FAILED_PERMANENT','NEEDS_REVIEW') returning shipment`,
             [j.tenant, j.ref],
@@ -358,11 +421,14 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
               j.ref,
             );
         }
-        if (j.kind === "hook" && j.attempts >= 5)
+        if (j.kind === "hook" && dead)
           await c.query(
             `update "IngestionReceipt" set status='QUARANTINED' where tenant=$1 and id=$2`,
             [j.tenant, j.ref],
           );
+        if (throttle)
+          await scheduleRetry(c, j, reason, e.retryMs || 1000, false);
+        else await failOrDeferJob(c, j, reason);
       });
     } finally {
       clearInterval(timer);

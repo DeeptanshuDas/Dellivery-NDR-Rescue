@@ -1,0 +1,12 @@
+{
+  "name": "rescue-agent",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "contracts": "workspace:*",
+    "zod": "4.6.7",
+    "ai": "^7.0.0",
+    "@ai-sdk/openai": "^4.0.0"
+  }
+}

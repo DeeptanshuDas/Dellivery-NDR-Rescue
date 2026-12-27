@@ -3,6 +3,7 @@
   "ui": "tui",
   "tasks": {
     "build": {
+      "env": ["PORTAL_API_ORIGIN", "NODE_ENV"],
       "dependsOn": [
         "^build"
       ],
@@ -21,6 +22,7 @@
       ]
     },
     "dev": {
+      "env": ["PORTAL_API_ORIGIN"],
       "cache": false,
       "persistent": true
     },

@@ -1,4 +1,4 @@
-name: Phase 1
+name: Delivery Rescue backend
 on: [push, pull_request]
 permissions:
   contents: read
@@ -22,6 +22,8 @@ jobs:
       DO_NOT_TRACK: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -30,10 +32,25 @@ jobs:
           bun-version: 1.4.0
       - run: bun install --frozen-lockfile
       - run: bun run db:generate
+      - run: git diff --exit-code -- packages/database/src/prisma
+      - run: bun run test:upgrade
       - run: bun run db:deploy
       - run: bun run lint
       - run: bun run typecheck
       - run: bun run test
       - run: bun run test:integration
       - run: bun run test:faults
+      - run: bun run test:workflows
+      - run: bun run test:crash
+      - run: bun run eval:validate --source synthetic
+      - run: bun run eval:smoke
+      - run: bun run eval:report
+      - run: bun run eval:load
       - run: bun run build
+      - run: bun run --cwd apps/web check-types
+      - run: bun run --cwd apps/web lint
+      - run: bun run build:web
+      - run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+      - run: bun run test:e2e
+      - run: bun run security:scan
+      - run: bun audit --audit-level high

@@ -1,0 +1,1702 @@
+[
+  {
+    "id": "table.Reminder",
+    "label": "Create table \"Reminder\"",
+    "summary": "Creates table \"Reminder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Reminder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Reminder\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Reminder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Reminder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Reminder\"",
+        "sql": "CREATE TABLE \"public\".\"Reminder\" (\n  \"conversation\" text NOT NULL,\n  \"due\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"initial\" text NOT NULL,\n  \"reason\" text,\n  \"sent\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"tenant\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Reminder\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Reminder\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Reminder\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.ActionExecution.checks",
+    "label": "Add column \"checks\" to \"ActionExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "checks",
+        "table": "ActionExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"checks\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "checks"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"checks\" on \"ActionExecution\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"checks\"",
+        "sql": "ALTER TABLE \"public\".\"ActionExecution\" ADD COLUMN \"checks\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"checks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "checks"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"checks\" on \"ActionExecution\""
+        }
+      },
+      {
+        "description": "verify column \"checks\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "checks",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"checks\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "checks",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ActionExecution.deadline",
+    "label": "Add column \"deadline\" to \"ActionExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "deadline",
+        "table": "ActionExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deadline\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "deadline"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deadline\" on \"ActionExecution\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deadline\"",
+        "sql": "ALTER TABLE \"public\".\"ActionExecution\" ADD COLUMN \"deadline\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deadline\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "deadline"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deadline\" on \"ActionExecution\""
+        }
+      },
+      {
+        "description": "verify column \"deadline\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "deadline",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ActionExecution.dispatched",
+    "label": "Add column \"dispatched\" to \"ActionExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "dispatched",
+        "table": "ActionExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"dispatched\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "dispatched"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"dispatched\" on \"ActionExecution\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"dispatched\"",
+        "sql": "ALTER TABLE \"public\".\"ActionExecution\" ADD COLUMN \"dispatched\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"dispatched\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "dispatched"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"dispatched\" on \"ActionExecution\""
+        }
+      },
+      {
+        "description": "verify column \"dispatched\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "dispatched",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ActionExecution.nextCheck",
+    "label": "Add column \"nextCheck\" to \"ActionExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "nextCheck",
+        "table": "ActionExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"nextCheck\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "nextCheck"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"nextCheck\" on \"ActionExecution\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"nextCheck\"",
+        "sql": "ALTER TABLE \"public\".\"ActionExecution\" ADD COLUMN \"nextCheck\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"nextCheck\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "nextCheck"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"nextCheck\" on \"ActionExecution\""
+        }
+      },
+      {
+        "description": "verify column \"nextCheck\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "nextCheck",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ActionExecution.reason",
+    "label": "Add column \"reason\" to \"ActionExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reason",
+        "table": "ActionExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "reason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"reason\" on \"ActionExecution\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reason\"",
+        "sql": "ALTER TABLE \"public\".\"ActionExecution\" ADD COLUMN \"reason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "reason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"reason\" on \"ActionExecution\""
+        }
+      },
+      {
+        "description": "verify column \"reason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "reason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ActionExecution.verified",
+    "label": "Add column \"verified\" to \"ActionExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "verified",
+        "table": "ActionExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"verified\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "verified"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"verified\" on \"ActionExecution\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"verified\"",
+        "sql": "ALTER TABLE \"public\".\"ActionExecution\" ADD COLUMN \"verified\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"verified\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "verified"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"verified\" on \"ActionExecution\""
+        }
+      },
+      {
+        "description": "verify column \"verified\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ActionExecution",
+          "verified",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Escalation.active",
+    "label": "Add column \"active\" to \"Escalation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "active",
+        "table": "Escalation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"active\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "active"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"active\" on \"Escalation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"active\"",
+        "sql": "ALTER TABLE \"public\".\"Escalation\" ADD COLUMN \"active\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"active\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "active"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"active\" on \"Escalation\""
+        }
+      },
+      {
+        "description": "verify column \"active\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "active",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Escalation.evidence",
+    "label": "Add column \"evidence\" to \"Escalation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "evidence",
+        "table": "Escalation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"evidence\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "evidence"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"evidence\" on \"Escalation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"evidence\"",
+        "sql": "ALTER TABLE \"public\".\"Escalation\" ADD COLUMN \"evidence\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"evidence\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "evidence"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"evidence\" on \"Escalation\""
+        }
+      },
+      {
+        "description": "verify column \"evidence\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "evidence",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Escalation.owner",
+    "label": "Add column \"owner\" to \"Escalation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "owner",
+        "table": "Escalation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"owner\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "owner"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"owner\" on \"Escalation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"owner\"",
+        "sql": "ALTER TABLE \"public\".\"Escalation\" ADD COLUMN \"owner\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"owner\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "owner"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"owner\" on \"Escalation\""
+        }
+      },
+      {
+        "description": "verify column \"owner\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "owner",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Escalation.updated",
+    "label": "Add column \"updated\" to \"Escalation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "updated",
+        "table": "Escalation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"updated\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "updated"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updated\" on \"Escalation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"updated\"",
+        "sql": "ALTER TABLE \"public\".\"Escalation\" ADD COLUMN \"updated\" timestamptz(3) DEFAULT (now()) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updated\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "updated"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated\" on \"Escalation\""
+        }
+      },
+      {
+        "description": "verify column \"updated\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "updated",
+          "timestamp(3) with time zone"
+        ]
+      },
+      {
+        "description": "verify column \"updated\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Escalation",
+          "updated",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Job.failures",
+    "label": "Add column \"failures\" to \"Job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "failures",
+        "table": "Job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"failures\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "failures"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"failures\" on \"Job\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"failures\"",
+        "sql": "ALTER TABLE \"public\".\"Job\" ADD COLUMN \"failures\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"failures\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "failures"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"failures\" on \"Job\""
+        }
+      },
+      {
+        "description": "verify column \"failures\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "failures",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"failures\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "failures",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Job.maximum",
+    "label": "Add column \"maximum\" to \"Job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "maximum",
+        "table": "Job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"maximum\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "maximum"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"maximum\" on \"Job\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"maximum\"",
+        "sql": "ALTER TABLE \"public\".\"Job\" ADD COLUMN \"maximum\" int4 DEFAULT 5 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"maximum\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "maximum"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"maximum\" on \"Job\""
+        }
+      },
+      {
+        "description": "verify column \"maximum\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "maximum",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"maximum\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "maximum",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Job.priority",
+    "label": "Add column \"priority\" to \"Job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "priority",
+        "table": "Job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"priority\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "priority"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"priority\" on \"Job\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"priority\"",
+        "sql": "ALTER TABLE \"public\".\"Job\" ADD COLUMN \"priority\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"priority\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "priority"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"priority\" on \"Job\""
+        }
+      },
+      {
+        "description": "verify column \"priority\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "priority",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"priority\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Job",
+          "priority",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Message.accepted",
+    "label": "Add column \"accepted\" to \"Message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "accepted",
+        "table": "Message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accepted\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "accepted"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accepted\" on \"Message\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"accepted\"",
+        "sql": "ALTER TABLE \"public\".\"Message\" ADD COLUMN \"accepted\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accepted\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "accepted"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accepted\" on \"Message\""
+        }
+      },
+      {
+        "description": "verify column \"accepted\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "accepted",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Message.delivery",
+    "label": "Add column \"delivery\" to \"Message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "delivery",
+        "table": "Message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"delivery\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "delivery"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"delivery\" on \"Message\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"delivery\"",
+        "sql": "ALTER TABLE \"public\".\"Message\" ADD COLUMN \"delivery\" text DEFAULT 'VISIBLE' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"delivery\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "delivery"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"delivery\" on \"Message\""
+        }
+      },
+      {
+        "description": "verify column \"delivery\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "delivery",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"delivery\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "delivery",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Message.receipt",
+    "label": "Add column \"receipt\" to \"Message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "receipt",
+        "table": "Message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"receipt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "receipt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"receipt\" on \"Message\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"receipt\"",
+        "sql": "ALTER TABLE \"public\".\"Message\" ADD COLUMN \"receipt\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"receipt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "receipt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"receipt\" on \"Message\""
+        }
+      },
+      {
+        "description": "verify column \"receipt\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "receipt",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Tenant.blocked",
+    "label": "Add column \"blocked\" to \"Tenant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "blocked",
+        "table": "Tenant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"blocked\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tenant",
+          "blocked"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"blocked\" on \"Tenant\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"blocked\"",
+        "sql": "ALTER TABLE \"public\".\"Tenant\" ADD COLUMN \"blocked\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"blocked\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tenant",
+          "blocked"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"blocked\" on \"Tenant\""
+        }
+      },
+      {
+        "description": "verify column \"blocked\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Tenant",
+          "blocked",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Tenant.heartbeat",
+    "label": "Add column \"heartbeat\" to \"Tenant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "heartbeat",
+        "table": "Tenant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"heartbeat\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tenant",
+          "heartbeat"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"heartbeat\" on \"Tenant\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"heartbeat\"",
+        "sql": "ALTER TABLE \"public\".\"Tenant\" ADD COLUMN \"heartbeat\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"heartbeat\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tenant",
+          "heartbeat"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"heartbeat\" on \"Tenant\""
+        }
+      },
+      {
+        "description": "verify column \"heartbeat\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Tenant",
+          "heartbeat",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Tenant.stale",
+    "label": "Add column \"stale\" to \"Tenant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "stale",
+        "table": "Tenant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"stale\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tenant",
+          "stale"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"stale\" on \"Tenant\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"stale\"",
+        "sql": "ALTER TABLE \"public\".\"Tenant\" ADD COLUMN \"stale\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"stale\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Tenant",
+          "stale"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"stale\" on \"Tenant\""
+        }
+      },
+      {
+        "description": "verify column \"stale\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Tenant",
+          "stale",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"stale\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Tenant",
+          "stale",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Escalation.Escalation_tenant_conversation_active_key",
+    "label": "Add unique constraint on \"Escalation\" (tenant, conversation, active)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Escalation_tenant_conversation_active_key",
+        "table": "Escalation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Escalation_tenant_conversation_active_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Escalation_tenant_conversation_active_key",
+          "public",
+          "\"public\".\"Escalation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Escalation_tenant_conversation_active_key\" on \"Escalation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Escalation_tenant_conversation_active_key\"",
+        "sql": "ALTER TABLE \"public\".\"Escalation\" ADD CONSTRAINT \"Escalation_tenant_conversation_active_key\" UNIQUE (\"tenant\", \"conversation\", \"active\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Escalation_tenant_conversation_active_key\" exists on (tenant, conversation, active)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Escalation_tenant_conversation_active_key",
+          "public",
+          "\"public\".\"Escalation\"",
+          "u",
+          "[\"tenant\",\"conversation\",\"active\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Message.Message_tenant_conversation_id_key",
+    "label": "Add unique constraint on \"Message\" (tenant, conversation, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Message_tenant_conversation_id_key",
+        "table": "Message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Message_tenant_conversation_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Message_tenant_conversation_id_key",
+          "public",
+          "\"public\".\"Message\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Message_tenant_conversation_id_key\" on \"Message\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Message_tenant_conversation_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"Message\" ADD CONSTRAINT \"Message_tenant_conversation_id_key\" UNIQUE (\"tenant\", \"conversation\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Message_tenant_conversation_id_key\" exists on (tenant, conversation, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Message_tenant_conversation_id_key",
+          "public",
+          "\"public\".\"Message\"",
+          "u",
+          "[\"tenant\",\"conversation\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Reminder.Reminder_tenant_initial_key",
+    "label": "Add unique constraint on \"Reminder\" (tenant, initial)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Reminder_tenant_initial_key",
+        "table": "Reminder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Reminder_tenant_initial_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Reminder_tenant_initial_key",
+          "public",
+          "\"public\".\"Reminder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Reminder_tenant_initial_key\" on \"Reminder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Reminder_tenant_initial_key\"",
+        "sql": "ALTER TABLE \"public\".\"Reminder\" ADD CONSTRAINT \"Reminder_tenant_initial_key\" UNIQUE (\"tenant\", \"initial\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Reminder_tenant_initial_key\" exists on (tenant, initial)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Reminder_tenant_initial_key",
+          "public",
+          "\"public\".\"Reminder\"",
+          "u",
+          "[\"tenant\",\"initial\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ActionExecution.ActionExecution_tenant_status_nextCheck_idx_185780d1",
+    "label": "Create index \"ActionExecution_tenant_status_nextCheck_idx_185780d1\" on \"ActionExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ActionExecution_tenant_status_nextCheck_idx_185780d1",
+        "table": "ActionExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ActionExecution_tenant_status_nextCheck_idx_185780d1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ActionExecution_tenant_status_nextCheck_idx_185780d1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ActionExecution_tenant_status_nextCheck_idx_185780d1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ActionExecution_tenant_status_nextCheck_idx_185780d1\"",
+        "sql": "CREATE INDEX \"ActionExecution_tenant_status_nextCheck_idx_185780d1\" ON \"public\".\"ActionExecution\" (\"tenant\", \"status\", \"nextCheck\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ActionExecution_tenant_status_nextCheck_idx_185780d1\" exists on \"ActionExecution\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ActionExecution_tenant_status_nextCheck_idx_185780d1\"",
+          "i",
+          "I",
+          "\"public\".\"ActionExecution\"",
+          "btree",
+          "[\"tenant\",\"status\",\"nextCheck\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Job.Job_status_available_priority_idx_51db0f5d",
+    "label": "Create index \"Job_status_available_priority_idx_51db0f5d\" on \"Job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Job_status_available_priority_idx_51db0f5d",
+        "table": "Job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Job_status_available_priority_idx_51db0f5d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Job_status_available_priority_idx_51db0f5d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Job_status_available_priority_idx_51db0f5d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Job_status_available_priority_idx_51db0f5d\"",
+        "sql": "CREATE INDEX \"Job_status_available_priority_idx_51db0f5d\" ON \"public\".\"Job\" (\"status\", \"available\", \"priority\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Job_status_available_priority_idx_51db0f5d\" exists on \"Job\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Job_status_available_priority_idx_51db0f5d\"",
+          "i",
+          "I",
+          "\"public\".\"Job\"",
+          "btree",
+          "[\"status\",\"available\",\"priority\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Job.Job_status_expires_idx_97707b9d",
+    "label": "Create index \"Job_status_expires_idx_97707b9d\" on \"Job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Job_status_expires_idx_97707b9d",
+        "table": "Job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Job_status_expires_idx_97707b9d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Job_status_expires_idx_97707b9d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Job_status_expires_idx_97707b9d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Job_status_expires_idx_97707b9d\"",
+        "sql": "CREATE INDEX \"Job_status_expires_idx_97707b9d\" ON \"public\".\"Job\" (\"status\", \"expires\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Job_status_expires_idx_97707b9d\" exists on \"Job\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Job_status_expires_idx_97707b9d\"",
+          "i",
+          "I",
+          "\"public\".\"Job\"",
+          "btree",
+          "[\"status\",\"expires\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Reminder.Reminder_tenant_conversation_initial_idx_d975af3f",
+    "label": "Create index \"Reminder_tenant_conversation_initial_idx_d975af3f\" on \"Reminder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Reminder_tenant_conversation_initial_idx_d975af3f",
+        "table": "Reminder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Reminder_tenant_conversation_initial_idx_d975af3f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Reminder_tenant_conversation_initial_idx_d975af3f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Reminder_tenant_conversation_initial_idx_d975af3f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Reminder_tenant_conversation_initial_idx_d975af3f\"",
+        "sql": "CREATE INDEX \"Reminder_tenant_conversation_initial_idx_d975af3f\" ON \"public\".\"Reminder\" (\"tenant\", \"conversation\", \"initial\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Reminder_tenant_conversation_initial_idx_d975af3f\" exists on \"Reminder\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Reminder_tenant_conversation_initial_idx_d975af3f\"",
+          "i",
+          "I",
+          "\"public\".\"Reminder\"",
+          "btree",
+          "[\"tenant\",\"conversation\",\"initial\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Reminder.Reminder_tenant_status_due_idx_88149914",
+    "label": "Create index \"Reminder_tenant_status_due_idx_88149914\" on \"Reminder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Reminder_tenant_status_due_idx_88149914",
+        "table": "Reminder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Reminder_tenant_status_due_idx_88149914\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Reminder_tenant_status_due_idx_88149914\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Reminder_tenant_status_due_idx_88149914\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Reminder_tenant_status_due_idx_88149914\"",
+        "sql": "CREATE INDEX \"Reminder_tenant_status_due_idx_88149914\" ON \"public\".\"Reminder\" (\"tenant\", \"status\", \"due\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Reminder_tenant_status_due_idx_88149914\" exists on \"Reminder\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Reminder_tenant_status_due_idx_88149914\"",
+          "i",
+          "I",
+          "\"public\".\"Reminder\"",
+          "btree",
+          "[\"tenant\",\"status\",\"due\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Reminder.Reminder_tenant_conversation_initial_fkey",
+    "label": "Add foreign key \"Reminder_tenant_conversation_initial_fkey\" on \"Reminder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Reminder_tenant_conversation_initial_fkey",
+        "table": "Reminder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Reminder_tenant_conversation_initial_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Reminder_tenant_conversation_initial_fkey",
+          "public",
+          "\"public\".\"Reminder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Reminder_tenant_conversation_initial_fkey\" on \"Reminder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Reminder_tenant_conversation_initial_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Reminder\"\nADD CONSTRAINT \"Reminder_tenant_conversation_initial_fkey\"\nFOREIGN KEY (\"tenant\", \"conversation\", \"initial\")\nREFERENCES \"public\".\"Message\" (\"tenant\", \"conversation\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Reminder_tenant_conversation_initial_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Reminder_tenant_conversation_initial_fkey",
+          "public",
+          "\"public\".\"Reminder\"",
+          "f",
+          "[\"tenant\",\"conversation\",\"initial\"]",
+          "\"public\".\"Message\"",
+          "[\"tenant\",\"conversation\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

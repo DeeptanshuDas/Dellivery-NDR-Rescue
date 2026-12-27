@@ -1,9 +1,14 @@
+import { runtime } from "./diagnostics";
+import { portal } from "./portal/routes";
+import { operatorRoutes } from "./routes/workflows";
+import { evalRoutes, webRoutes } from "./routes/conversations";
+import type { Channels } from "./channels";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { token, signal } from "contracts";
-import type { Pipeline } from "./ingestion";
+import type { Pipeline } from "./ingestion/ingestion";
 const match = (a: string, b: string) =>
   Buffer.byteLength(a) === Buffer.byteLength(b) &&
   timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -19,6 +24,8 @@ export function app(
   check: () => Promise<unknown>,
   service?: {
     p: Pipeline;
+    requests?: import("./metrics").Requests;
+    channels?: Channels;
     ops: string;
     hook: string;
     log?: (x: object) => void;
@@ -37,7 +44,17 @@ export function app(
     ids.set(c, id);
     c.header("X-Request-ID", id);
     c.header("Cache-Control", "no-store");
+    c.header("X-Content-Type-Options", "nosniff");
+    c.header(
+      "Content-Security-Policy",
+      "default-src 'none'; frame-ancestors 'none'",
+    );
     await next();
+    if (c.res.status === 401) runtime.auth_failures++;
+    if (c.req.path.startsWith("/api/portal/")) {
+      if (c.res.status >= 500) runtime.portal_5xx++;
+      else if (c.res.status >= 400) runtime.portal_4xx++;
+    }
     service?.log?.({ requestId: id, status: c.res.status });
   });
   api.onError((_, c) => fail(c, 503));
@@ -54,6 +71,8 @@ export function app(
     "/api/*",
     bodyLimit({ maxSize: 16384, onError: (c) => fail(c, 413) }),
   );
+  evalRoutes(api, service.channels);
+  if (service.channels) portal(api, service.channels);
   let hits: number[] = [];
   api.post("/api/webhooks/tms/:opaqueToken", async (c) => {
     if (!match(c.req.param("opaqueToken"), hook)) return fail(c, 401);
@@ -69,6 +88,8 @@ export function app(
       return fail(c, 401);
     await next();
   });
+  operatorRoutes(api, p, service.requests);
+  if (service.channels) webRoutes(api, service.channels);
   api.post("/api/ndr/sync", async (c) =>
     c.json({ id: await p.syncOpenNdrs() }, 202),
   );

@@ -1,1 +1,22 @@
-{"compilerOptions":{"strict":true,"module":"Preserve","target":"ESNext","types":["bun"],"skipLibCheck":true,"noEmit":true,"resolveJsonModule":true},"include":["apps/backend/src","packages/database/src","packages/database/migrations","packages/contracts/src","packages/tms-client/src","tests","scripts/*.ts"]}
+{
+  "compilerOptions": {
+    "strict": true,
+    "module": "Preserve",
+    "target": "ESNext",
+    "types": ["bun"],
+    "skipLibCheck": true,
+    "noEmit": true,
+    "resolveJsonModule": true
+  },
+  "include": [
+    "apps/backend/src",
+    "packages/database/src",
+    "packages/database/migrations",
+    "packages/agent/src",
+    "packages/evaluation/src",
+    "packages/contracts/src",
+    "packages/tms-client/src",
+    "tests",
+    "scripts/*.ts"
+  ]
+}

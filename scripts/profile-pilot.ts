@@ -51,6 +51,7 @@ const conversation = z.strictObject({
 for (const file of ["ndr_events", "sample_conversations"]) {
   const path = join(process.argv[2] ?? "data/pilot", file + ".jsonl");
   if (statSync(path).size > 16000000) throw Error("file too large");
+  const times: string[] = [];
   const ids = new Set(),
     awbs = new Set(),
     brands = new Set(),
@@ -67,8 +68,10 @@ for (const file of ["ndr_events", "sample_conversations"]) {
       );
       ids.add("ndr_id" in x ? x.ndr_id : x.conversation_id);
       brands.add(x.brand);
-      if ("awb" in x) awbs.add(x.awb);
-      else if (!x.customer_turns.length) silent++;
+      if ("awb" in x) {
+        awbs.add(x.awb);
+        times.push(x.attempted_at);
+      } else if (!x.customer_turns.length) silent++;
       for (const k of [
         x.reason_code,
         ("language" in x ? x.language : x.customer.preferred_language) ??
@@ -93,8 +96,10 @@ for (const file of ["ndr_events", "sample_conversations"]) {
       awbs: awbs.size,
       brands: brands.size,
       silent,
+      firstAttempt: times.sort().at(0),
+      lastAttempt: times.at(-1),
       counts,
     }),
   );
-  if (errors) process.exitCode = 1;
+  if (errors || ids.size !== rows) process.exitCode = 1;
 }

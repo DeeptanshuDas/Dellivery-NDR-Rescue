@@ -11,9 +11,9 @@
   "dependencies": {
     "hono": "5.0.5",
     "zod": "4.6.7",
+    "rescue-agent": "workspace:*",
     "database": "workspace:*",
     "contracts": "workspace:*",
     "tms-client": "workspace:*"
   }
 }
-

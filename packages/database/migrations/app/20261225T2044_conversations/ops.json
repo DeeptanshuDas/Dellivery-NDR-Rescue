@@ -1,0 +1,1828 @@
+[
+  {
+    "id": "table.Conversation",
+    "label": "Create table \"Conversation\"",
+    "summary": "Creates table \"Conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Conversation\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Conversation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Conversation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Conversation\"",
+        "sql": "CREATE TABLE \"public\".\"Conversation\" (\n  \"channel\" text NOT NULL,\n  \"closed\" timestamptz(3),\n  \"context\" text NOT NULL,\n  \"created\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"expires\" timestamptz(3) NOT NULL,\n  \"fence\" int4 DEFAULT 0 NOT NULL,\n  \"id\" text NOT NULL,\n  \"language\" text NOT NULL,\n  \"owner\" text DEFAULT 'BOT' NOT NULL,\n  \"rescue\" text NOT NULL,\n  \"revision\" int4 DEFAULT 0 NOT NULL,\n  \"sequence\" int4 DEFAULT 0 NOT NULL,\n  \"state\" text NOT NULL,\n  \"tenant\" text NOT NULL,\n  \"turns\" int4 DEFAULT 0 NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Conversation\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Conversation\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Conversation\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ConversationTurn",
+    "label": "Create table \"ConversationTurn\"",
+    "summary": "Creates table \"ConversationTurn\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ConversationTurn"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ConversationTurn\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurn\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ConversationTurn\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ConversationTurn\"",
+        "sql": "CREATE TABLE \"public\".\"ConversationTurn\" (\n  \"completed\" timestamptz(3),\n  \"conversation\" text NOT NULL,\n  \"created\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"expected\" int4 NOT NULL,\n  \"generation\" int4 DEFAULT 0 NOT NULL,\n  \"id\" text NOT NULL,\n  \"inbound\" int4 NOT NULL,\n  \"lease\" timestamptz(3),\n  \"ordinal\" int4 NOT NULL,\n  \"outbound\" int4,\n  \"outcome\" text,\n  \"source\" text NOT NULL,\n  \"status\" text NOT NULL,\n  \"tenant\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ConversationTurn\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurn\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ConversationTurn\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.CustomerOptOut",
+    "label": "Create table \"CustomerOptOut\"",
+    "summary": "Creates table \"CustomerOptOut\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CustomerOptOut"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CustomerOptOut\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerOptOut\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CustomerOptOut\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CustomerOptOut\"",
+        "sql": "CREATE TABLE \"public\".\"CustomerOptOut\" (\n  \"id\" text NOT NULL,\n  \"recorded\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"shipment\" text NOT NULL,\n  \"source\" text NOT NULL,\n  \"synced\" timestamptz(3),\n  \"tenant\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CustomerOptOut\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerOptOut\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CustomerOptOut\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Escalation",
+    "label": "Create table \"Escalation\"",
+    "summary": "Creates table \"Escalation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Escalation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Escalation\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Escalation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Escalation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Escalation\"",
+        "sql": "CREATE TABLE \"public\".\"Escalation\" (\n  \"conversation\" text NOT NULL,\n  \"created\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"fence\" int4 NOT NULL,\n  \"id\" text NOT NULL,\n  \"reason\" text NOT NULL,\n  \"status\" text DEFAULT 'OPEN' NOT NULL,\n  \"tenant\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Escalation\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Escalation\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Escalation\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Message",
+    "label": "Create table \"Message\"",
+    "summary": "Creates table \"Message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Message\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Message\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Message\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Message\"",
+        "sql": "CREATE TABLE \"public\".\"Message\" (\n  \"conversation\" text NOT NULL,\n  \"created\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"direction\" text NOT NULL,\n  \"encrypted\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"language\" text NOT NULL,\n  \"redacted\" text NOT NULL,\n  \"sequence\" int4 NOT NULL,\n  \"tenant\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Message\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Message\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Message\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ResolutionPlan",
+    "label": "Create table \"ResolutionPlan\"",
+    "summary": "Creates table \"ResolutionPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ResolutionPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ResolutionPlan\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ResolutionPlan\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ResolutionPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ResolutionPlan\"",
+        "sql": "CREATE TABLE \"public\".\"ResolutionPlan\" (\n  \"confirmed\" timestamptz(3),\n  \"consent\" text,\n  \"conversation\" text NOT NULL,\n  \"digest\" text NOT NULL,\n  \"evidence\" text,\n  \"fence\" int4 NOT NULL,\n  \"id\" text NOT NULL,\n  \"payload\" text NOT NULL,\n  \"revision\" int4 NOT NULL,\n  \"status\" text NOT NULL,\n  \"tenant\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ResolutionPlan\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ResolutionPlan\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ResolutionPlan\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ResolutionStep",
+    "label": "Create table \"ResolutionStep\"",
+    "summary": "Creates table \"ResolutionStep\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ResolutionStep"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ResolutionStep\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ResolutionStep\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ResolutionStep\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ResolutionStep\"",
+        "sql": "CREATE TABLE \"public\".\"ResolutionStep\" (\n  \"execution\" text,\n  \"id\" text NOT NULL,\n  \"kind\" text NOT NULL,\n  \"ordinal\" int4 NOT NULL,\n  \"plan\" text NOT NULL,\n  \"status\" text NOT NULL,\n  \"tenant\" text NOT NULL,\n  \"verified\" timestamptz(3),\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ResolutionStep\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ResolutionStep\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ResolutionStep\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.ActionExecution.ActionExecution_tenant_id_key",
+    "label": "Add unique constraint on \"ActionExecution\" (tenant, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ActionExecution_tenant_id_key",
+        "table": "ActionExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ActionExecution_tenant_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ActionExecution_tenant_id_key",
+          "public",
+          "\"public\".\"ActionExecution\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ActionExecution_tenant_id_key\" on \"ActionExecution\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ActionExecution_tenant_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"ActionExecution\" ADD CONSTRAINT \"ActionExecution_tenant_id_key\" UNIQUE (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ActionExecution_tenant_id_key\" exists on (tenant, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ActionExecution_tenant_id_key",
+          "public",
+          "\"public\".\"ActionExecution\"",
+          "u",
+          "[\"tenant\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Conversation.Conversation_tenant_id_key",
+    "label": "Add unique constraint on \"Conversation\" (tenant, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Conversation_tenant_id_key",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Conversation_tenant_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_tenant_id_key",
+          "public",
+          "\"public\".\"Conversation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Conversation_tenant_id_key\" on \"Conversation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Conversation_tenant_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" ADD CONSTRAINT \"Conversation_tenant_id_key\" UNIQUE (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Conversation_tenant_id_key\" exists on (tenant, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Conversation_tenant_id_key",
+          "public",
+          "\"public\".\"Conversation\"",
+          "u",
+          "[\"tenant\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Conversation.Conversation_tenant_rescue_key",
+    "label": "Add unique constraint on \"Conversation\" (tenant, rescue)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Conversation_tenant_rescue_key",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Conversation_tenant_rescue_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_tenant_rescue_key",
+          "public",
+          "\"public\".\"Conversation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Conversation_tenant_rescue_key\" on \"Conversation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Conversation_tenant_rescue_key\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" ADD CONSTRAINT \"Conversation_tenant_rescue_key\" UNIQUE (\"tenant\", \"rescue\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Conversation_tenant_rescue_key\" exists on (tenant, rescue)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Conversation_tenant_rescue_key",
+          "public",
+          "\"public\".\"Conversation\"",
+          "u",
+          "[\"tenant\",\"rescue\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ConversationTurn.ConversationTurn_tenant_conversation_ordinal_key",
+    "label": "Add unique constraint on \"ConversationTurn\" (tenant, conversation, ordinal)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ConversationTurn_tenant_conversation_ordinal_key",
+        "table": "ConversationTurn"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ConversationTurn_tenant_conversation_ordinal_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ConversationTurn_tenant_conversation_ordinal_key",
+          "public",
+          "\"public\".\"ConversationTurn\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ConversationTurn_tenant_conversation_ordinal_key\" on \"ConversationTurn\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ConversationTurn_tenant_conversation_ordinal_key\"",
+        "sql": "ALTER TABLE \"public\".\"ConversationTurn\" ADD CONSTRAINT \"ConversationTurn_tenant_conversation_ordinal_key\" UNIQUE (\"tenant\", \"conversation\", \"ordinal\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ConversationTurn_tenant_conversation_ordinal_key\" exists on (tenant, conversation, ordinal)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ConversationTurn_tenant_conversation_ordinal_key",
+          "public",
+          "\"public\".\"ConversationTurn\"",
+          "u",
+          "[\"tenant\",\"conversation\",\"ordinal\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ConversationTurn.ConversationTurn_tenant_conversation_source_key",
+    "label": "Add unique constraint on \"ConversationTurn\" (tenant, conversation, source)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ConversationTurn_tenant_conversation_source_key",
+        "table": "ConversationTurn"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ConversationTurn_tenant_conversation_source_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ConversationTurn_tenant_conversation_source_key",
+          "public",
+          "\"public\".\"ConversationTurn\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ConversationTurn_tenant_conversation_source_key\" on \"ConversationTurn\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ConversationTurn_tenant_conversation_source_key\"",
+        "sql": "ALTER TABLE \"public\".\"ConversationTurn\" ADD CONSTRAINT \"ConversationTurn_tenant_conversation_source_key\" UNIQUE (\"tenant\", \"conversation\", \"source\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ConversationTurn_tenant_conversation_source_key\" exists on (tenant, conversation, source)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ConversationTurn_tenant_conversation_source_key",
+          "public",
+          "\"public\".\"ConversationTurn\"",
+          "u",
+          "[\"tenant\",\"conversation\",\"source\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ConversationTurn.ConversationTurn_tenant_id_key",
+    "label": "Add unique constraint on \"ConversationTurn\" (tenant, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ConversationTurn_tenant_id_key",
+        "table": "ConversationTurn"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ConversationTurn_tenant_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ConversationTurn_tenant_id_key",
+          "public",
+          "\"public\".\"ConversationTurn\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ConversationTurn_tenant_id_key\" on \"ConversationTurn\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ConversationTurn_tenant_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"ConversationTurn\" ADD CONSTRAINT \"ConversationTurn_tenant_id_key\" UNIQUE (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ConversationTurn_tenant_id_key\" exists on (tenant, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ConversationTurn_tenant_id_key",
+          "public",
+          "\"public\".\"ConversationTurn\"",
+          "u",
+          "[\"tenant\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.CustomerOptOut.CustomerOptOut_tenant_shipment_key",
+    "label": "Add unique constraint on \"CustomerOptOut\" (tenant, shipment)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "CustomerOptOut_tenant_shipment_key",
+        "table": "CustomerOptOut"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CustomerOptOut_tenant_shipment_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerOptOut_tenant_shipment_key",
+          "public",
+          "\"public\".\"CustomerOptOut\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CustomerOptOut_tenant_shipment_key\" on \"CustomerOptOut\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CustomerOptOut_tenant_shipment_key\"",
+        "sql": "ALTER TABLE \"public\".\"CustomerOptOut\" ADD CONSTRAINT \"CustomerOptOut_tenant_shipment_key\" UNIQUE (\"tenant\", \"shipment\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"CustomerOptOut_tenant_shipment_key\" exists on (tenant, shipment)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "CustomerOptOut_tenant_shipment_key",
+          "public",
+          "\"public\".\"CustomerOptOut\"",
+          "u",
+          "[\"tenant\",\"shipment\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Escalation.Escalation_tenant_conversation_fence_key",
+    "label": "Add unique constraint on \"Escalation\" (tenant, conversation, fence)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Escalation_tenant_conversation_fence_key",
+        "table": "Escalation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Escalation_tenant_conversation_fence_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Escalation_tenant_conversation_fence_key",
+          "public",
+          "\"public\".\"Escalation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Escalation_tenant_conversation_fence_key\" on \"Escalation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Escalation_tenant_conversation_fence_key\"",
+        "sql": "ALTER TABLE \"public\".\"Escalation\" ADD CONSTRAINT \"Escalation_tenant_conversation_fence_key\" UNIQUE (\"tenant\", \"conversation\", \"fence\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Escalation_tenant_conversation_fence_key\" exists on (tenant, conversation, fence)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Escalation_tenant_conversation_fence_key",
+          "public",
+          "\"public\".\"Escalation\"",
+          "u",
+          "[\"tenant\",\"conversation\",\"fence\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Message.Message_tenant_conversation_sequence_key",
+    "label": "Add unique constraint on \"Message\" (tenant, conversation, sequence)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Message_tenant_conversation_sequence_key",
+        "table": "Message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Message_tenant_conversation_sequence_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Message_tenant_conversation_sequence_key",
+          "public",
+          "\"public\".\"Message\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Message_tenant_conversation_sequence_key\" on \"Message\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Message_tenant_conversation_sequence_key\"",
+        "sql": "ALTER TABLE \"public\".\"Message\" ADD CONSTRAINT \"Message_tenant_conversation_sequence_key\" UNIQUE (\"tenant\", \"conversation\", \"sequence\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Message_tenant_conversation_sequence_key\" exists on (tenant, conversation, sequence)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Message_tenant_conversation_sequence_key",
+          "public",
+          "\"public\".\"Message\"",
+          "u",
+          "[\"tenant\",\"conversation\",\"sequence\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.RescueCase.RescueCase_tenant_id_key",
+    "label": "Add unique constraint on \"RescueCase\" (tenant, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "RescueCase_tenant_id_key",
+        "table": "RescueCase"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"RescueCase_tenant_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RescueCase_tenant_id_key",
+          "public",
+          "\"public\".\"RescueCase\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"RescueCase_tenant_id_key\" on \"RescueCase\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"RescueCase_tenant_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"RescueCase\" ADD CONSTRAINT \"RescueCase_tenant_id_key\" UNIQUE (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"RescueCase_tenant_id_key\" exists on (tenant, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "RescueCase_tenant_id_key",
+          "public",
+          "\"public\".\"RescueCase\"",
+          "u",
+          "[\"tenant\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ResolutionPlan.ResolutionPlan_tenant_conversation_revision_key",
+    "label": "Add unique constraint on \"ResolutionPlan\" (tenant, conversation, revision)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ResolutionPlan_tenant_conversation_revision_key",
+        "table": "ResolutionPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ResolutionPlan_tenant_conversation_revision_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ResolutionPlan_tenant_conversation_revision_key",
+          "public",
+          "\"public\".\"ResolutionPlan\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ResolutionPlan_tenant_conversation_revision_key\" on \"ResolutionPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ResolutionPlan_tenant_conversation_revision_key\"",
+        "sql": "ALTER TABLE \"public\".\"ResolutionPlan\" ADD CONSTRAINT \"ResolutionPlan_tenant_conversation_revision_key\" UNIQUE (\"tenant\", \"conversation\", \"revision\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ResolutionPlan_tenant_conversation_revision_key\" exists on (tenant, conversation, revision)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ResolutionPlan_tenant_conversation_revision_key",
+          "public",
+          "\"public\".\"ResolutionPlan\"",
+          "u",
+          "[\"tenant\",\"conversation\",\"revision\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ResolutionPlan.ResolutionPlan_tenant_id_key",
+    "label": "Add unique constraint on \"ResolutionPlan\" (tenant, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ResolutionPlan_tenant_id_key",
+        "table": "ResolutionPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ResolutionPlan_tenant_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ResolutionPlan_tenant_id_key",
+          "public",
+          "\"public\".\"ResolutionPlan\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ResolutionPlan_tenant_id_key\" on \"ResolutionPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ResolutionPlan_tenant_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"ResolutionPlan\" ADD CONSTRAINT \"ResolutionPlan_tenant_id_key\" UNIQUE (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ResolutionPlan_tenant_id_key\" exists on (tenant, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ResolutionPlan_tenant_id_key",
+          "public",
+          "\"public\".\"ResolutionPlan\"",
+          "u",
+          "[\"tenant\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ResolutionStep.ResolutionStep_tenant_execution_key",
+    "label": "Add unique constraint on \"ResolutionStep\" (tenant, execution)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ResolutionStep_tenant_execution_key",
+        "table": "ResolutionStep"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ResolutionStep_tenant_execution_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ResolutionStep_tenant_execution_key",
+          "public",
+          "\"public\".\"ResolutionStep\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ResolutionStep_tenant_execution_key\" on \"ResolutionStep\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ResolutionStep_tenant_execution_key\"",
+        "sql": "ALTER TABLE \"public\".\"ResolutionStep\" ADD CONSTRAINT \"ResolutionStep_tenant_execution_key\" UNIQUE (\"tenant\", \"execution\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ResolutionStep_tenant_execution_key\" exists on (tenant, execution)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ResolutionStep_tenant_execution_key",
+          "public",
+          "\"public\".\"ResolutionStep\"",
+          "u",
+          "[\"tenant\",\"execution\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ResolutionStep.ResolutionStep_tenant_plan_ordinal_key",
+    "label": "Add unique constraint on \"ResolutionStep\" (tenant, plan, ordinal)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ResolutionStep_tenant_plan_ordinal_key",
+        "table": "ResolutionStep"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ResolutionStep_tenant_plan_ordinal_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ResolutionStep_tenant_plan_ordinal_key",
+          "public",
+          "\"public\".\"ResolutionStep\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ResolutionStep_tenant_plan_ordinal_key\" on \"ResolutionStep\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ResolutionStep_tenant_plan_ordinal_key\"",
+        "sql": "ALTER TABLE \"public\".\"ResolutionStep\" ADD CONSTRAINT \"ResolutionStep_tenant_plan_ordinal_key\" UNIQUE (\"tenant\", \"plan\", \"ordinal\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ResolutionStep_tenant_plan_ordinal_key\" exists on (tenant, plan, ordinal)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ResolutionStep_tenant_plan_ordinal_key",
+          "public",
+          "\"public\".\"ResolutionStep\"",
+          "u",
+          "[\"tenant\",\"plan\",\"ordinal\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ConversationTurn.ConversationTurn_status_lease_idx_3fca84ca",
+    "label": "Create index \"ConversationTurn_status_lease_idx_3fca84ca\" on \"ConversationTurn\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ConversationTurn_status_lease_idx_3fca84ca",
+        "table": "ConversationTurn"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ConversationTurn_status_lease_idx_3fca84ca\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurn_status_lease_idx_3fca84ca\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ConversationTurn_status_lease_idx_3fca84ca\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ConversationTurn_status_lease_idx_3fca84ca\"",
+        "sql": "CREATE INDEX \"ConversationTurn_status_lease_idx_3fca84ca\" ON \"public\".\"ConversationTurn\" (\"status\", \"lease\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ConversationTurn_status_lease_idx_3fca84ca\" exists on \"ConversationTurn\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurn_status_lease_idx_3fca84ca\"",
+          "i",
+          "I",
+          "\"public\".\"ConversationTurn\"",
+          "btree",
+          "[\"status\",\"lease\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ConversationTurn.ConversationTurn_tenant_conversation_idx_ce341bac",
+    "label": "Create index \"ConversationTurn_tenant_conversation_idx_ce341bac\" on \"ConversationTurn\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ConversationTurn_tenant_conversation_idx_ce341bac",
+        "table": "ConversationTurn"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ConversationTurn_tenant_conversation_idx_ce341bac\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurn_tenant_conversation_idx_ce341bac\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ConversationTurn_tenant_conversation_idx_ce341bac\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ConversationTurn_tenant_conversation_idx_ce341bac\"",
+        "sql": "CREATE INDEX \"ConversationTurn_tenant_conversation_idx_ce341bac\" ON \"public\".\"ConversationTurn\" (\"tenant\", \"conversation\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ConversationTurn_tenant_conversation_idx_ce341bac\" exists on \"ConversationTurn\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurn_tenant_conversation_idx_ce341bac\"",
+          "i",
+          "I",
+          "\"public\".\"ConversationTurn\"",
+          "btree",
+          "[\"tenant\",\"conversation\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Escalation.Escalation_tenant_conversation_idx_ce341bac",
+    "label": "Create index \"Escalation_tenant_conversation_idx_ce341bac\" on \"Escalation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Escalation_tenant_conversation_idx_ce341bac",
+        "table": "Escalation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Escalation_tenant_conversation_idx_ce341bac\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Escalation_tenant_conversation_idx_ce341bac\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Escalation_tenant_conversation_idx_ce341bac\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Escalation_tenant_conversation_idx_ce341bac\"",
+        "sql": "CREATE INDEX \"Escalation_tenant_conversation_idx_ce341bac\" ON \"public\".\"Escalation\" (\"tenant\", \"conversation\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Escalation_tenant_conversation_idx_ce341bac\" exists on \"Escalation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Escalation_tenant_conversation_idx_ce341bac\"",
+          "i",
+          "I",
+          "\"public\".\"Escalation\"",
+          "btree",
+          "[\"tenant\",\"conversation\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Message.Message_tenant_conversation_idx_ce341bac",
+    "label": "Create index \"Message_tenant_conversation_idx_ce341bac\" on \"Message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Message_tenant_conversation_idx_ce341bac",
+        "table": "Message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Message_tenant_conversation_idx_ce341bac\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Message_tenant_conversation_idx_ce341bac\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Message_tenant_conversation_idx_ce341bac\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Message_tenant_conversation_idx_ce341bac\"",
+        "sql": "CREATE INDEX \"Message_tenant_conversation_idx_ce341bac\" ON \"public\".\"Message\" (\"tenant\", \"conversation\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Message_tenant_conversation_idx_ce341bac\" exists on \"Message\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Message_tenant_conversation_idx_ce341bac\"",
+          "i",
+          "I",
+          "\"public\".\"Message\"",
+          "btree",
+          "[\"tenant\",\"conversation\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ResolutionPlan.ResolutionPlan_tenant_conversation_idx_ce341bac",
+    "label": "Create index \"ResolutionPlan_tenant_conversation_idx_ce341bac\" on \"ResolutionPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ResolutionPlan_tenant_conversation_idx_ce341bac",
+        "table": "ResolutionPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ResolutionPlan_tenant_conversation_idx_ce341bac\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ResolutionPlan_tenant_conversation_idx_ce341bac\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ResolutionPlan_tenant_conversation_idx_ce341bac\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ResolutionPlan_tenant_conversation_idx_ce341bac\"",
+        "sql": "CREATE INDEX \"ResolutionPlan_tenant_conversation_idx_ce341bac\" ON \"public\".\"ResolutionPlan\" (\"tenant\", \"conversation\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ResolutionPlan_tenant_conversation_idx_ce341bac\" exists on \"ResolutionPlan\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ResolutionPlan_tenant_conversation_idx_ce341bac\"",
+          "i",
+          "I",
+          "\"public\".\"ResolutionPlan\"",
+          "btree",
+          "[\"tenant\",\"conversation\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ResolutionPlan.ResolutionPlan_tenant_evidence_idx_9c8b150d",
+    "label": "Create index \"ResolutionPlan_tenant_evidence_idx_9c8b150d\" on \"ResolutionPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ResolutionPlan_tenant_evidence_idx_9c8b150d",
+        "table": "ResolutionPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ResolutionPlan_tenant_evidence_idx_9c8b150d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ResolutionPlan_tenant_evidence_idx_9c8b150d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ResolutionPlan_tenant_evidence_idx_9c8b150d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ResolutionPlan_tenant_evidence_idx_9c8b150d\"",
+        "sql": "CREATE INDEX \"ResolutionPlan_tenant_evidence_idx_9c8b150d\" ON \"public\".\"ResolutionPlan\" (\"tenant\", \"evidence\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ResolutionPlan_tenant_evidence_idx_9c8b150d\" exists on \"ResolutionPlan\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ResolutionPlan_tenant_evidence_idx_9c8b150d\"",
+          "i",
+          "I",
+          "\"public\".\"ResolutionPlan\"",
+          "btree",
+          "[\"tenant\",\"evidence\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ResolutionStep.ResolutionStep_tenant_plan_idx_34f41366",
+    "label": "Create index \"ResolutionStep_tenant_plan_idx_34f41366\" on \"ResolutionStep\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ResolutionStep_tenant_plan_idx_34f41366",
+        "table": "ResolutionStep"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ResolutionStep_tenant_plan_idx_34f41366\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ResolutionStep_tenant_plan_idx_34f41366\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ResolutionStep_tenant_plan_idx_34f41366\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ResolutionStep_tenant_plan_idx_34f41366\"",
+        "sql": "CREATE INDEX \"ResolutionStep_tenant_plan_idx_34f41366\" ON \"public\".\"ResolutionStep\" (\"tenant\", \"plan\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ResolutionStep_tenant_plan_idx_34f41366\" exists on \"ResolutionStep\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ResolutionStep_tenant_plan_idx_34f41366\"",
+          "i",
+          "I",
+          "\"public\".\"ResolutionStep\"",
+          "btree",
+          "[\"tenant\",\"plan\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Conversation.Conversation_tenant_rescue_fkey",
+    "label": "Add foreign key \"Conversation_tenant_rescue_fkey\" on \"Conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Conversation_tenant_rescue_fkey",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Conversation_tenant_rescue_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_tenant_rescue_fkey",
+          "public",
+          "\"public\".\"Conversation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Conversation_tenant_rescue_fkey\" on \"Conversation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Conversation_tenant_rescue_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\"\nADD CONSTRAINT \"Conversation_tenant_rescue_fkey\"\nFOREIGN KEY (\"tenant\", \"rescue\")\nREFERENCES \"public\".\"RescueCase\" (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Conversation_tenant_rescue_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Conversation_tenant_rescue_fkey",
+          "public",
+          "\"public\".\"Conversation\"",
+          "f",
+          "[\"tenant\",\"rescue\"]",
+          "\"public\".\"RescueCase\"",
+          "[\"tenant\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ConversationTurn.ConversationTurn_tenant_conversation_fkey",
+    "label": "Add foreign key \"ConversationTurn_tenant_conversation_fkey\" on \"ConversationTurn\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ConversationTurn_tenant_conversation_fkey",
+        "table": "ConversationTurn"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ConversationTurn_tenant_conversation_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ConversationTurn_tenant_conversation_fkey",
+          "public",
+          "\"public\".\"ConversationTurn\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ConversationTurn_tenant_conversation_fkey\" on \"ConversationTurn\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ConversationTurn_tenant_conversation_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ConversationTurn\"\nADD CONSTRAINT \"ConversationTurn_tenant_conversation_fkey\"\nFOREIGN KEY (\"tenant\", \"conversation\")\nREFERENCES \"public\".\"Conversation\" (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ConversationTurn_tenant_conversation_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ConversationTurn_tenant_conversation_fkey",
+          "public",
+          "\"public\".\"ConversationTurn\"",
+          "f",
+          "[\"tenant\",\"conversation\"]",
+          "\"public\".\"Conversation\"",
+          "[\"tenant\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CustomerOptOut.CustomerOptOut_tenant_shipment_fkey",
+    "label": "Add foreign key \"CustomerOptOut_tenant_shipment_fkey\" on \"CustomerOptOut\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CustomerOptOut_tenant_shipment_fkey",
+        "table": "CustomerOptOut"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CustomerOptOut_tenant_shipment_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerOptOut_tenant_shipment_fkey",
+          "public",
+          "\"public\".\"CustomerOptOut\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CustomerOptOut_tenant_shipment_fkey\" on \"CustomerOptOut\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CustomerOptOut_tenant_shipment_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CustomerOptOut\"\nADD CONSTRAINT \"CustomerOptOut_tenant_shipment_fkey\"\nFOREIGN KEY (\"tenant\", \"shipment\")\nREFERENCES \"public\".\"Shipment\" (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CustomerOptOut_tenant_shipment_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CustomerOptOut_tenant_shipment_fkey",
+          "public",
+          "\"public\".\"CustomerOptOut\"",
+          "f",
+          "[\"tenant\",\"shipment\"]",
+          "\"public\".\"Shipment\"",
+          "[\"tenant\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Escalation.Escalation_tenant_conversation_fkey",
+    "label": "Add foreign key \"Escalation_tenant_conversation_fkey\" on \"Escalation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Escalation_tenant_conversation_fkey",
+        "table": "Escalation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Escalation_tenant_conversation_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Escalation_tenant_conversation_fkey",
+          "public",
+          "\"public\".\"Escalation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Escalation_tenant_conversation_fkey\" on \"Escalation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Escalation_tenant_conversation_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Escalation\"\nADD CONSTRAINT \"Escalation_tenant_conversation_fkey\"\nFOREIGN KEY (\"tenant\", \"conversation\")\nREFERENCES \"public\".\"Conversation\" (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Escalation_tenant_conversation_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Escalation_tenant_conversation_fkey",
+          "public",
+          "\"public\".\"Escalation\"",
+          "f",
+          "[\"tenant\",\"conversation\"]",
+          "\"public\".\"Conversation\"",
+          "[\"tenant\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Message.Message_tenant_conversation_fkey",
+    "label": "Add foreign key \"Message_tenant_conversation_fkey\" on \"Message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Message_tenant_conversation_fkey",
+        "table": "Message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Message_tenant_conversation_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Message_tenant_conversation_fkey",
+          "public",
+          "\"public\".\"Message\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Message_tenant_conversation_fkey\" on \"Message\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Message_tenant_conversation_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Message\"\nADD CONSTRAINT \"Message_tenant_conversation_fkey\"\nFOREIGN KEY (\"tenant\", \"conversation\")\nREFERENCES \"public\".\"Conversation\" (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Message_tenant_conversation_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Message_tenant_conversation_fkey",
+          "public",
+          "\"public\".\"Message\"",
+          "f",
+          "[\"tenant\",\"conversation\"]",
+          "\"public\".\"Conversation\"",
+          "[\"tenant\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ResolutionPlan.ResolutionPlan_tenant_conversation_fkey",
+    "label": "Add foreign key \"ResolutionPlan_tenant_conversation_fkey\" on \"ResolutionPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ResolutionPlan_tenant_conversation_fkey",
+        "table": "ResolutionPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ResolutionPlan_tenant_conversation_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ResolutionPlan_tenant_conversation_fkey",
+          "public",
+          "\"public\".\"ResolutionPlan\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ResolutionPlan_tenant_conversation_fkey\" on \"ResolutionPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ResolutionPlan_tenant_conversation_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ResolutionPlan\"\nADD CONSTRAINT \"ResolutionPlan_tenant_conversation_fkey\"\nFOREIGN KEY (\"tenant\", \"conversation\")\nREFERENCES \"public\".\"Conversation\" (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ResolutionPlan_tenant_conversation_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ResolutionPlan_tenant_conversation_fkey",
+          "public",
+          "\"public\".\"ResolutionPlan\"",
+          "f",
+          "[\"tenant\",\"conversation\"]",
+          "\"public\".\"Conversation\"",
+          "[\"tenant\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ResolutionPlan.ResolutionPlan_tenant_evidence_fkey",
+    "label": "Add foreign key \"ResolutionPlan_tenant_evidence_fkey\" on \"ResolutionPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ResolutionPlan_tenant_evidence_fkey",
+        "table": "ResolutionPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ResolutionPlan_tenant_evidence_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ResolutionPlan_tenant_evidence_fkey",
+          "public",
+          "\"public\".\"ResolutionPlan\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ResolutionPlan_tenant_evidence_fkey\" on \"ResolutionPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ResolutionPlan_tenant_evidence_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ResolutionPlan\"\nADD CONSTRAINT \"ResolutionPlan_tenant_evidence_fkey\"\nFOREIGN KEY (\"tenant\", \"evidence\")\nREFERENCES \"public\".\"ConversationTurn\" (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ResolutionPlan_tenant_evidence_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ResolutionPlan_tenant_evidence_fkey",
+          "public",
+          "\"public\".\"ResolutionPlan\"",
+          "f",
+          "[\"tenant\",\"evidence\"]",
+          "\"public\".\"ConversationTurn\"",
+          "[\"tenant\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ResolutionStep.ResolutionStep_tenant_plan_fkey",
+    "label": "Add foreign key \"ResolutionStep_tenant_plan_fkey\" on \"ResolutionStep\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ResolutionStep_tenant_plan_fkey",
+        "table": "ResolutionStep"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ResolutionStep_tenant_plan_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ResolutionStep_tenant_plan_fkey",
+          "public",
+          "\"public\".\"ResolutionStep\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ResolutionStep_tenant_plan_fkey\" on \"ResolutionStep\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ResolutionStep_tenant_plan_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ResolutionStep\"\nADD CONSTRAINT \"ResolutionStep_tenant_plan_fkey\"\nFOREIGN KEY (\"tenant\", \"plan\")\nREFERENCES \"public\".\"ResolutionPlan\" (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ResolutionStep_tenant_plan_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ResolutionStep_tenant_plan_fkey",
+          "public",
+          "\"public\".\"ResolutionStep\"",
+          "f",
+          "[\"tenant\",\"plan\"]",
+          "\"public\".\"ResolutionPlan\"",
+          "[\"tenant\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ResolutionStep.ResolutionStep_tenant_execution_fkey",
+    "label": "Add foreign key \"ResolutionStep_tenant_execution_fkey\" on \"ResolutionStep\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ResolutionStep_tenant_execution_fkey",
+        "table": "ResolutionStep"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ResolutionStep_tenant_execution_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ResolutionStep_tenant_execution_fkey",
+          "public",
+          "\"public\".\"ResolutionStep\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ResolutionStep_tenant_execution_fkey\" on \"ResolutionStep\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ResolutionStep_tenant_execution_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ResolutionStep\"\nADD CONSTRAINT \"ResolutionStep_tenant_execution_fkey\"\nFOREIGN KEY (\"tenant\", \"execution\")\nREFERENCES \"public\".\"ActionExecution\" (\"tenant\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ResolutionStep_tenant_execution_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ResolutionStep_tenant_execution_fkey",
+          "public",
+          "\"public\".\"ResolutionStep\"",
+          "f",
+          "[\"tenant\",\"execution\"]",
+          "\"public\".\"ActionExecution\"",
+          "[\"tenant\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

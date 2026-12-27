@@ -1,22 +1,21 @@
 # Sandbox contract
 
-Read GET https://d2fx6o52qv8n2b.cloudfront.net/ once. It agrees with prompt.md §6 on all paths, request fields, Bearer auth, 30/min per key, Retry-After, flaky 5xx, Idempotency-Key and IST today through +3 excluding Sunday. The kickoff engineer additionally reports dropped webhooks and key dedupe. No documented retention, signature, status vocabulary, evidence fields or response envelopes beyond next_page. No authenticated requests, tenant provisioning or fixture mutations authorized. Treat wire response schemas as provisional until a disposable tenant smoke test.
+Verified against the [sandbox documentation](https://d2fx6o52qv8n2b.cloudfront.net/) and freshly created disposable fixtures. Bearer authentication, fixed origin, 30 attempts per key per rolling minute, Retry-After cooldown and Idempotency-Key still apply. The API does not document dedupe retention. Webhook signatures and delivery completeness remain unverified.
 
-Reserved for Phase 2 only with ENABLE_EVAL_HOOKS and isolated secrets
-- POST /api/eval/conversations {"awb":"TEST1","tms_api_key":"placeholder"} → {"conversation_id":"example","messages":[{"text":"example"}]}
-- POST /api/eval/conversations/{id}/messages {"text":"example"} → {"messages":[{"text":"example"}]} after required real write-back.
-## Provisional wire examples
+GET /v1/ndr uses data, page, per_page, total and next_page. Filter by status and awb. The decoder retains ndr_id, awb, reason_code, attempted_at, status and customer.preferred_language. The five pilot codes map directly to the categories in [the data profile](data-profile.md). Unknown codes fall back to UNKNOWN. There is no distinct observed not-ordered reason. Handle that statement during the conversation.
 
-These fixture shapes are assumptions. Only the offline pack actually showed ndr_id, awb, reason_code and attempted_at. The production decoder strips extra fields and fails closed if required evidence is absent. Verify with authorized reads before enabling polling.
+GET /v1/shipments/{awb} includes awb, status, payment_mode, address, next_attempt, opted_out and timeline. Timeline entries include at, event and detail. The live API did not echo an idempotency key. Keep sensitive details in transient memory only. GET /v1/pincodes/{pincode} returns pincode, valid and serviceable. Require serviceability before offering and dispatching address updates.
 
-```json
-{"items":[{"ndr_id":"N0","awb":"A0","reason_code":"ADDRESS_ISSUE","attempted_at":"2026-12-10T00:00:00Z"}],"next_page":null}
-{"type":"ndr.created","data":{"ndr_id":"N0","awb":"A0"}}
-{"awb":"A0","status":"NDR","timeline":[{"id":"T1","action":"reattempt","idempotency_key":"example","applied":true}]}
-{"serviceable":true}
-{"ok":true}
-```
+A mutation responds with shipment fields. This alone never verifies success. Compare a new timeline event against the pre-dispatch baseline, require one fresh event of the expected kind and require the following shipment evidence.
 
-GET /v1/ndr supplies open or closed status through its filter. Unknown reason codes remain stored internally and appear as UNKNOWN. GET /v1/shipments/{awb} must echo the AWB. Only NDR, ndr and delivery_failed are provisionally eligible. Unknown states require review. An ambiguous status, absent evidence or older identical state cannot prove execution. Payment-mode acceptance cannot prove payment.
+|POST suffix|New event|Required read-back|
+|---|---|---|
+|reattempt|REATTEMPT_SCHEDULED|Status, exact next_attempt date and slot, exact event detail including unique note|
+|address|ADDRESS_UPDATED|Exact line1, city, landmark and pincode|
+|payment-mode|PAYMENT_LINK_SENT|PREPAID_PENDING. Settlement unknown|
+|rto|RTO_CONFIRMED|Matching status and reason detail|
+|opt-out|CUSTOMER_OPTED_OUT|opted_out true|
 
-POST /v1/webhooks is assumed to return an id. POST /v1/sandbox/ndr must return both awb and ndr_id for the guarded fixture helper. Tenant creation returns an unexamined JSON object to a trusted caller only. Do not print it. Neither provisioning nor webhook registration retries automatically. No authenticated responses or errors have been observed. All simulated faults, dates, keys and evidence in tests are synthetic.
+Retain support for the original Phase 1 fixture envelopes, including items and new applied timeline events matching the exact idempotency key and kind. No generic success flag or preexisting effect proves a write. Unkeyed events cannot establish exclusive authorship if another actor independently issues an identical update. Avoid concurrent external writers. No external exactly-once guarantee.
+
+See [evaluation](evaluation.md) for exact routes, safeguards and smoke test results.

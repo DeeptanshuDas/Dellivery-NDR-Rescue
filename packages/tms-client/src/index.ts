@@ -11,13 +11,21 @@ type Options = {
   sleep?: (ms: number) => Promise<unknown>;
   random?: () => number;
   max?: number;
+  // Explicit provider guarantee only. Never infer a retention window from header support.
+  replayMs?: number;
+  durable?: boolean;
   timeout?: number;
   signal?: AbortSignal;
   log?: (data: Record<string, string | number>) => void;
 };
-export type Context = { operationId: string; idempotencyKey: string };
+export type Context = {
+  operationId: string;
+  idempotencyKey: string;
+  beforeSend?: () => Promise<void>;
+};
 export class TmsError extends Error {
   ambiguous = false;
+  retryMs = 0;
   constructor(
     public category: string,
     public endpoint: string,
@@ -82,6 +90,23 @@ function pump() {
 }
 export class Client {
   constructor(private o: Options) {}
+  get replayMs() {
+    return this.o.replayMs ?? 0;
+  }
+  get budget() {
+    return this.o.max ?? 5;
+  }
+  forJob(signal?: AbortSignal) {
+    return new Client({
+      ...this.o,
+      signal:
+        this.o.signal && signal
+          ? AbortSignal.any([this.o.signal, signal])
+          : (signal ?? this.o.signal),
+      durable: true,
+      max: 1,
+    });
+  }
   now = () => this.o.now?.() ?? Date.now();
   private async request<T>(
     path: string,
@@ -122,12 +147,18 @@ export class Client {
         await wait(0);
         let ms: number;
         while ((ms = await o.permit(fp)) > 0) {
+          if (o.durable) {
+            const e = new TmsError("throttle", endpoint, 429, true);
+            e.retryMs = ms;
+            throw e;
+          }
           permitWait += ms;
           await wait(ms);
         }
         await wait(0);
         if (ctx && endpoint === "reattempt")
           validate({ kind: endpoint, body }, this.now());
+        await ctx?.beforeSend?.();
         const timeout = AbortSignal.timeout(
           Math.max(1, Math.min(o.timeout ?? 10000, deadline - this.now())),
         );
@@ -177,6 +208,7 @@ export class Client {
               delay,
               retryAfter(r.headers.get("Retry-After"), this.now()),
             );
+            error.retryMs = delay;
             await o.permit(fp, delay);
           }
           await r.body?.cancel();
@@ -198,6 +230,7 @@ export class Client {
         permitWait,
         elapsed: this.now() - start,
         outcome: error.category,
+        retryMs: error.retryMs,
       });
       error.ambiguous = !!ctx && attempt > 1;
       if (
@@ -227,8 +260,8 @@ export class Client {
       if (v !== undefined) params.set(k, String(v));
     return this.request("ndr?" + params, "ndr", page);
   }
-  async *pages(q: Query) {
-    let cursor: number | null = 1;
+  async *pages(q: Query, first = 1) {
+    let cursor: number | null = first;
     const seen = new Set<number>();
     while (cursor !== null) {
       if (seen.has(cursor) || seen.size >= 1000)
@@ -238,6 +271,8 @@ export class Client {
         ...q,
         page: cursor,
       });
+      if (result.items.some((x) => x.status && x.status !== q.status))
+        throw new TmsError("identity", "ndr");
       yield result.items;
       cursor = result.next_page;
     }
@@ -259,7 +294,15 @@ export class Client {
     return this.request(
       "pincodes/" + p,
       "pincode",
-      z.object({ serviceable: z.boolean() }),
+      z
+        .object({
+          serviceable: z.boolean(),
+          valid: z.boolean().optional(),
+          pincode: z.literal(p).optional(),
+        })
+        .transform((x) => ({
+          serviceable: x.serviceable && x.valid !== false,
+        })),
     );
   }
   write(awb: string, input: Action, ctx: Context) {
@@ -269,7 +312,10 @@ export class Client {
     return this.request(
       "shipments/" + safePath(awb) + "/" + a.kind,
       a.kind,
-      z.object({ ok: z.literal(true) }),
+      z.union([
+        z.object({ ok: z.literal(true) }),
+        z.object({ awb: z.literal(awb), status: token }),
+      ]),
       a.body,
       ctx,
     );

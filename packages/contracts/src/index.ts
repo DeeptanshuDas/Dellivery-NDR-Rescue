@@ -5,13 +5,18 @@ export const event = z.object({
   ndr_id: token,
   awb: token,
   reason_code: token,
+  customer: z.object({ preferred_language: z.string().nullish() }).optional(),
+  status: z.enum(["open", "closed"]).optional(),
   attempted_at: z.iso.datetime({ offset: true }),
 });
 export type Event = z.infer<typeof event>;
-export const page = z.object({
-  items: z.array(event).max(50),
-  next_page: z.int().positive().nullable(),
-});
+const cursor = z.int().positive().nullable();
+export const page = z.union([
+  z.object({ items: z.array(event).max(50), next_page: cursor }),
+  z
+    .object({ data: z.array(event).max(50), next_page: cursor })
+    .transform((x) => ({ items: x.data, next_page: x.next_page })),
+]);
 export const signal = z.object({
   type: z.literal("ndr.created"),
   data: z.object({ ndr_id: token, awb: token }),
@@ -19,13 +24,39 @@ export const signal = z.object({
 export const shipment = z.object({
   awb: token,
   status: token,
+  address: z
+    .object({
+      line1: z.string(),
+      city: z.string(),
+      pincode: z.string(),
+      landmark: z.string().optional(),
+    })
+    .optional(),
+  next_attempt: z.object({ date: z.iso.date(), slot: token }).nullish(),
+  payment_mode: token.optional(),
+  opted_out: z.boolean().optional(),
   timeline: z.array(
-    z.object({
-      id: token,
-      idempotency_key: z.string().optional(),
-      action: token.optional(),
-      applied: z.boolean().optional(),
-    }),
+    z.union([
+      z.object({
+        id: token,
+        idempotency_key: z.string().optional(),
+        action: token.optional(),
+        applied: z.boolean().optional(),
+      }),
+      z
+        .object({
+          at: z.iso.datetime({ offset: true }),
+          event: token,
+          detail: z.string().max(2000),
+        })
+        .transform((e) => ({
+          ...e,
+          id: e.event + "_" + e.at.replace(/[^0-9]/g, ""),
+          applied: undefined,
+          idempotency_key: undefined,
+          action: undefined,
+        })),
+    ]),
   ),
 });
 export type Snapshot = z.infer<typeof shipment>;
@@ -59,6 +90,13 @@ export const action = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("opt-out"), body: z.strictObject({}) }),
 ]);
 export type Action = z.infer<typeof action>;
+export function availableSlots(date: string, now: number) {
+  const local = now + 19800000;
+  const start = Date.parse(date);
+  return (["morning", "afternoon", "evening"] as const).filter(
+    (_, i) => local < start + [12, 17, 24][i] * 3600000,
+  );
+}
 export function validate(input: unknown, now: number) {
   const result = action.safeParse(input);
   if (!result.success) throw Error("INVALID_ACTION");
@@ -75,3 +113,5 @@ export function validate(input: unknown, now: number) {
   }
   return a;
 }
+export * from "./conversation";
+export * from "./portal";

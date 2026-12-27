@@ -8,6 +8,30 @@
       "model": "ActionExecution",
       "namespace": "public"
     },
+    "Assignment": {
+      "model": "Assignment",
+      "namespace": "public"
+    },
+    "CaseNote": {
+      "model": "CaseNote",
+      "namespace": "public"
+    },
+    "Conversation": {
+      "model": "Conversation",
+      "namespace": "public"
+    },
+    "ConversationTurn": {
+      "model": "ConversationTurn",
+      "namespace": "public"
+    },
+    "CustomerOptOut": {
+      "model": "CustomerOptOut",
+      "namespace": "public"
+    },
+    "Escalation": {
+      "model": "Escalation",
+      "namespace": "public"
+    },
     "IngestionReceipt": {
       "model": "IngestionReceipt",
       "namespace": "public"
@@ -16,16 +40,44 @@
       "model": "Job",
       "namespace": "public"
     },
+    "Message": {
+      "model": "Message",
+      "namespace": "public"
+    },
     "NDREvent": {
       "model": "NDREvent",
+      "namespace": "public"
+    },
+    "Outcome": {
+      "model": "Outcome",
+      "namespace": "public"
+    },
+    "PortalChange": {
+      "model": "PortalChange",
+      "namespace": "public"
+    },
+    "PortalGrant": {
+      "model": "PortalGrant",
       "namespace": "public"
     },
     "RateLimitReservation": {
       "model": "RateLimitReservation",
       "namespace": "public"
     },
+    "Reminder": {
+      "model": "Reminder",
+      "namespace": "public"
+    },
     "RescueCase": {
       "model": "RescueCase",
+      "namespace": "public"
+    },
+    "ResolutionPlan": {
+      "model": "ResolutionPlan",
+      "namespace": "public"
+    },
+    "ResolutionStep": {
+      "model": "ResolutionStep",
       "namespace": "public"
     },
     "Shipment": {
@@ -72,8 +124,25 @@
                   "kind": "scalar"
                 }
               },
+              "checks": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "created": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "deadline": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
@@ -87,6 +156,16 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "dispatched": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "evidence": {
@@ -117,6 +196,16 @@
                   "kind": "scalar"
                 }
               },
+              "nextCheck": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "operation": {
                 "nullable": false,
                 "type": {
@@ -126,6 +215,13 @@
               },
               "payload": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -157,6 +253,16 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "verified": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               }
             },
@@ -194,6 +300,23 @@
                   "model": "Shipment",
                   "namespace": "public"
                 }
+              },
+              "steps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "execution"
+                  ]
+                },
+                "to": {
+                  "model": "ResolutionStep",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -207,11 +330,20 @@
                 "baseline": {
                   "column": "baseline"
                 },
+                "checks": {
+                  "column": "checks"
+                },
                 "created": {
                   "column": "created"
                 },
+                "deadline": {
+                  "column": "deadline"
+                },
                 "digest": {
                   "column": "digest"
+                },
+                "dispatched": {
+                  "column": "dispatched"
                 },
                 "evidence": {
                   "column": "evidence"
@@ -225,11 +357,17 @@
                 "kind": {
                   "column": "kind"
                 },
+                "nextCheck": {
+                  "column": "nextCheck"
+                },
                 "operation": {
                   "column": "operation"
                 },
                 "payload": {
                   "column": "payload"
+                },
+                "reason": {
+                  "column": "reason"
                 },
                 "revision": {
                   "column": "revision"
@@ -242,10 +380,978 @@
                 },
                 "tenant": {
                   "column": "tenant"
+                },
+                "verified": {
+                  "column": "verified"
                 }
               },
               "namespaceId": "public",
               "table": "ActionExecution"
+            }
+          },
+          "Assignment": {
+            "fields": {
+              "actor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "conversation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ended": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "started": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actor": {
+                  "column": "actor"
+                },
+                "conversation": {
+                  "column": "conversation"
+                },
+                "ended": {
+                  "column": "ended"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "started": {
+                  "column": "started"
+                },
+                "tenant": {
+                  "column": "tenant"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Assignment"
+            }
+          },
+          "CaseNote": {
+            "fields": {
+              "actor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "conversation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "created": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "encrypted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actor": {
+                  "column": "actor"
+                },
+                "conversation": {
+                  "column": "conversation"
+                },
+                "created": {
+                  "column": "created"
+                },
+                "encrypted": {
+                  "column": "encrypted"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "tenant": {
+                  "column": "tenant"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CaseNote"
+            }
+          },
+          "Conversation": {
+            "fields": {
+              "assignee": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "channel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "closed": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "context": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "created": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "expires": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fence": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "language": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "owner": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rescue": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "sequence": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "state": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "turns": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "escalations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "conversation"
+                  ]
+                },
+                "to": {
+                  "model": "Escalation",
+                  "namespace": "public"
+                }
+              },
+              "grants": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "conversation"
+                  ]
+                },
+                "to": {
+                  "model": "PortalGrant",
+                  "namespace": "public"
+                }
+              },
+              "intervals": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "conversation"
+                  ]
+                },
+                "to": {
+                  "model": "Assignment",
+                  "namespace": "public"
+                }
+              },
+              "messages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "conversation"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "notes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "conversation"
+                  ]
+                },
+                "to": {
+                  "model": "CaseNote",
+                  "namespace": "public"
+                }
+              },
+              "parent": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "rescue"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "RescueCase",
+                  "namespace": "public"
+                }
+              },
+              "plans": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "conversation"
+                  ]
+                },
+                "to": {
+                  "model": "ResolutionPlan",
+                  "namespace": "public"
+                }
+              },
+              "requests": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "conversation"
+                  ]
+                },
+                "to": {
+                  "model": "ConversationTurn",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "assignee": {
+                  "column": "assignee"
+                },
+                "channel": {
+                  "column": "channel"
+                },
+                "closed": {
+                  "column": "closed"
+                },
+                "context": {
+                  "column": "context"
+                },
+                "created": {
+                  "column": "created"
+                },
+                "expires": {
+                  "column": "expires"
+                },
+                "fence": {
+                  "column": "fence"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "language": {
+                  "column": "language"
+                },
+                "owner": {
+                  "column": "owner"
+                },
+                "rescue": {
+                  "column": "rescue"
+                },
+                "revision": {
+                  "column": "revision"
+                },
+                "sequence": {
+                  "column": "sequence"
+                },
+                "state": {
+                  "column": "state"
+                },
+                "tenant": {
+                  "column": "tenant"
+                },
+                "turns": {
+                  "column": "turns"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Conversation"
+            }
+          },
+          "ConversationTurn": {
+            "fields": {
+              "completed": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "conversation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "created": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "expected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "generation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "inbound": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "lease": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "ordinal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "outbound": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "outcome": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "plans": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "evidence"
+                  ]
+                },
+                "to": {
+                  "model": "ResolutionPlan",
+                  "namespace": "public"
+                }
+              },
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "completed": {
+                  "column": "completed"
+                },
+                "conversation": {
+                  "column": "conversation"
+                },
+                "created": {
+                  "column": "created"
+                },
+                "expected": {
+                  "column": "expected"
+                },
+                "generation": {
+                  "column": "generation"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "inbound": {
+                  "column": "inbound"
+                },
+                "lease": {
+                  "column": "lease"
+                },
+                "ordinal": {
+                  "column": "ordinal"
+                },
+                "outbound": {
+                  "column": "outbound"
+                },
+                "outcome": {
+                  "column": "outcome"
+                },
+                "source": {
+                  "column": "source"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "tenant": {
+                  "column": "tenant"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ConversationTurn"
+            }
+          },
+          "CustomerOptOut": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "recorded": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "shipment": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "synced": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "parcel": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "shipment"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shipment",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "recorded": {
+                  "column": "recorded"
+                },
+                "shipment": {
+                  "column": "shipment"
+                },
+                "source": {
+                  "column": "source"
+                },
+                "synced": {
+                  "column": "synced"
+                },
+                "tenant": {
+                  "column": "tenant"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CustomerOptOut"
+            }
+          },
+          "Escalation": {
+            "fields": {
+              "active": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "conversation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "created": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "evidence": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fence": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "owner": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "active": {
+                  "column": "active"
+                },
+                "conversation": {
+                  "column": "conversation"
+                },
+                "created": {
+                  "column": "created"
+                },
+                "evidence": {
+                  "column": "evidence"
+                },
+                "fence": {
+                  "column": "fence"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "owner": {
+                  "column": "owner"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "tenant": {
+                  "column": "tenant"
+                },
+                "updated": {
+                  "column": "updated"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Escalation"
             }
           },
           "IngestionReceipt": {
@@ -402,6 +1508,13 @@
                   }
                 }
               },
+              "failures": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "generation": {
                 "nullable": false,
                 "type": {
@@ -423,10 +1536,24 @@
                   "kind": "scalar"
                 }
               },
+              "maximum": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "owner": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "priority": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -487,6 +1614,9 @@
                 "expires": {
                   "column": "expires"
                 },
+                "failures": {
+                  "column": "failures"
+                },
                 "generation": {
                   "column": "generation"
                 },
@@ -496,8 +1626,14 @@
                 "kind": {
                   "column": "kind"
                 },
+                "maximum": {
+                  "column": "maximum"
+                },
                 "owner": {
                   "column": "owner"
+                },
+                "priority": {
+                  "column": "priority"
                 },
                 "ref": {
                   "column": "ref"
@@ -511,6 +1647,201 @@
               },
               "namespaceId": "public",
               "table": "Job"
+            }
+          },
+          "Message": {
+            "fields": {
+              "accepted": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "actor": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "clientId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "conversation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "created": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "delivery": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "direction": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "encrypted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "language": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "receipt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "redacted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sequence": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "cycles": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "conversation",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "conversation",
+                    "initial"
+                  ]
+                },
+                "to": {
+                  "model": "Reminder",
+                  "namespace": "public"
+                }
+              },
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "accepted": {
+                  "column": "accepted"
+                },
+                "actor": {
+                  "column": "actor"
+                },
+                "clientId": {
+                  "column": "clientId"
+                },
+                "conversation": {
+                  "column": "conversation"
+                },
+                "created": {
+                  "column": "created"
+                },
+                "delivery": {
+                  "column": "delivery"
+                },
+                "direction": {
+                  "column": "direction"
+                },
+                "encrypted": {
+                  "column": "encrypted"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "language": {
+                  "column": "language"
+                },
+                "receipt": {
+                  "column": "receipt"
+                },
+                "redacted": {
+                  "column": "redacted"
+                },
+                "sequence": {
+                  "column": "sequence"
+                },
+                "tenant": {
+                  "column": "tenant"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Message"
             }
           },
           "NDREvent": {
@@ -659,6 +1990,348 @@
               "table": "NDREvent"
             }
           },
+          "Outcome": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "observed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "occurred": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "shipment": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "parcel": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "shipment"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Shipment",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "observed": {
+                  "column": "observed"
+                },
+                "occurred": {
+                  "column": "occurred"
+                },
+                "shipment": {
+                  "column": "shipment"
+                },
+                "tenant": {
+                  "column": "tenant"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Outcome"
+            }
+          },
+          "PortalChange": {
+            "fields": {
+              "aggregate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "conversation": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "created": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "topic": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "account": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tenant",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "aggregate": {
+                  "column": "aggregate"
+                },
+                "conversation": {
+                  "column": "conversation"
+                },
+                "created": {
+                  "column": "created"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "tenant": {
+                  "column": "tenant"
+                },
+                "topic": {
+                  "column": "topic"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PortalChange"
+            }
+          },
+          "PortalGrant": {
+            "fields": {
+              "actor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "conversation": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expires": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "purpose": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "revoked": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "role": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "seen": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "account": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tenant",
+                  "namespace": "public"
+                }
+              },
+              "session": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actor": {
+                  "column": "actor"
+                },
+                "conversation": {
+                  "column": "conversation"
+                },
+                "expires": {
+                  "column": "expires"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "purpose": {
+                  "column": "purpose"
+                },
+                "revoked": {
+                  "column": "revoked"
+                },
+                "role": {
+                  "column": "role"
+                },
+                "seen": {
+                  "column": "seen"
+                },
+                "tenant": {
+                  "column": "tenant"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PortalGrant"
+            }
+          },
           "RateLimitReservation": {
             "fields": {
               "cooldown": {
@@ -698,6 +2371,124 @@
               },
               "namespaceId": "public",
               "table": "RateLimitReservation"
+            }
+          },
+          "Reminder": {
+            "fields": {
+              "conversation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "due": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "initial": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sent": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "outreach": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "conversation",
+                    "initial"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "conversation",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "conversation": {
+                  "column": "conversation"
+                },
+                "due": {
+                  "column": "due"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "initial": {
+                  "column": "initial"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "sent": {
+                  "column": "sent"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "tenant": {
+                  "column": "tenant"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Reminder"
             }
           },
           "RescueCase": {
@@ -800,6 +2591,23 @@
                   "model": "Shipment",
                   "namespace": "public"
                 }
+              },
+              "sessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "rescue"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -827,10 +2635,326 @@
               "table": "RescueCase"
             }
           },
+          "ResolutionPlan": {
+            "fields": {
+              "confirmed": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "consent": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "conversation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "digest": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "evidence": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fence": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "payload": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              },
+              "steps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "plan"
+                  ]
+                },
+                "to": {
+                  "model": "ResolutionStep",
+                  "namespace": "public"
+                }
+              },
+              "turn": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "evidence"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ConversationTurn",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "confirmed": {
+                  "column": "confirmed"
+                },
+                "consent": {
+                  "column": "consent"
+                },
+                "conversation": {
+                  "column": "conversation"
+                },
+                "digest": {
+                  "column": "digest"
+                },
+                "evidence": {
+                  "column": "evidence"
+                },
+                "fence": {
+                  "column": "fence"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "payload": {
+                  "column": "payload"
+                },
+                "revision": {
+                  "column": "revision"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "tenant": {
+                  "column": "tenant"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ResolutionPlan"
+            }
+          },
+          "ResolutionStep": {
+            "fields": {
+              "execution": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ordinal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "plan": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tenant": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "verified": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "ledger": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "execution"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ActionExecution",
+                  "namespace": "public"
+                }
+              },
+              "parent": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "plan"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ResolutionPlan",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "execution": {
+                  "column": "execution"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "ordinal": {
+                  "column": "ordinal"
+                },
+                "plan": {
+                  "column": "plan"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "tenant": {
+                  "column": "tenant"
+                },
+                "verified": {
+                  "column": "verified"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ResolutionStep"
+            }
+          },
           "Shipment": {
             "fields": {
               "awb": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "brand": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -936,6 +3060,40 @@
                   "namespace": "public"
                 }
               },
+              "observations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "shipment"
+                  ]
+                },
+                "to": {
+                  "model": "Outcome",
+                  "namespace": "public"
+                }
+              },
+              "suppressions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tenant",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant",
+                    "shipment"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerOptOut",
+                  "namespace": "public"
+                }
+              },
               "timeline": {
                 "cardinality": "1:N",
                 "on": {
@@ -958,6 +3116,9 @@
               "fields": {
                 "awb": {
                   "column": "awb"
+                },
+                "brand": {
+                  "column": "brand"
                 },
                 "id": {
                   "column": "id"
@@ -1102,11 +3263,38 @@
           },
           "Tenant": {
             "fields": {
+              "blocked": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "credential": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "environment": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "heartbeat": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "id": {
@@ -1115,9 +3303,53 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "publication": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "stale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
+              "changes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant"
+                  ]
+                },
+                "to": {
+                  "model": "PortalChange",
+                  "namespace": "public"
+                }
+              },
+              "grants": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tenant"
+                  ]
+                },
+                "to": {
+                  "model": "PortalGrant",
+                  "namespace": "public"
+                }
+              },
               "rowsActionExecution": {
                 "cardinality": "1:N",
                 "on": {
@@ -1241,11 +3473,26 @@
             },
             "storage": {
               "fields": {
+                "blocked": {
+                  "column": "blocked"
+                },
                 "credential": {
                   "column": "credential"
                 },
+                "environment": {
+                  "column": "environment"
+                },
+                "heartbeat": {
+                  "column": "heartbeat"
+                },
                 "id": {
                   "column": "id"
+                },
+                "publication": {
+                  "column": "publication"
+                },
+                "stale": {
+                  "column": "stale"
                 }
               },
               "namespaceId": "public",
@@ -1424,6 +3671,15 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "checks": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "created": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1436,10 +3692,26 @@
                     "precision": 3
                   }
                 },
+                "deadline": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "digest": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "dispatched": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "evidence": {
                   "codecId": "pg/text@1",
@@ -1461,6 +3733,14 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "nextCheck": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "operation": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1470,6 +3750,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "revision": {
                   "codecId": "pg/int4@1",
@@ -1490,6 +3775,14 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "verified": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "foreignKeys": [
@@ -1561,6 +3854,16 @@
                   "name": "ActionExecution_tenant_shipment_status_idx_2e9cbf69",
                   "prefix": "ActionExecution_tenant_shipment_status_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "status",
+                    "nextCheck"
+                  ],
+                  "name": "ActionExecution_tenant_status_nextCheck_idx_185780d1",
+                  "prefix": "ActionExecution_tenant_status_nextCheck_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -1572,6 +3875,12 @@
                 {
                   "columns": [
                     "tenant",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "tenant",
                     "key"
                   ]
                 },
@@ -1580,6 +3889,743 @@
                     "tenant",
                     "operation",
                     "revision"
+                  ]
+                }
+              ]
+            },
+            "Assignment": {
+              "columns": {
+                "actor": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "conversation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ended": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "started": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Assignment_tenant_conversation_idx_ce341bac"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "conversation"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Assignment"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Conversation"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "name": "Assignment_tenant_conversation_idx_ce341bac",
+                  "prefix": "Assignment_tenant_conversation_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "version"
+                  ]
+                }
+              ]
+            },
+            "CaseNote": {
+              "columns": {
+                "actor": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "conversation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "created": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "encrypted": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CaseNote_tenant_conversation_idx_ce341bac"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "conversation"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CaseNote"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Conversation"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "created"
+                  ],
+                  "name": "CaseNote_tenant_conversation_created_idx_818c0de7",
+                  "prefix": "CaseNote_tenant_conversation_created_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "name": "CaseNote_tenant_conversation_idx_ce341bac",
+                  "prefix": "CaseNote_tenant_conversation_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Conversation": {
+              "columns": {
+                "assignee": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "channel": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "closed": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "context": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "created": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "expires": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fence": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "language": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "owner": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "BOT"
+                  },
+                  "nullable": false
+                },
+                "rescue": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "sequence": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "state": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "turns": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "tenant",
+                      "rescue"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "rescue"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Conversation"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "RescueCase"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "rescue"
+                  ]
+                }
+              ]
+            },
+            "ConversationTurn": {
+              "columns": {
+                "completed": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "conversation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "created": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "expected": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "generation": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "inbound": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "lease": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "ordinal": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "outbound": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "outcome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ConversationTurn_tenant_conversation_idx_ce341bac"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "conversation"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ConversationTurn"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Conversation"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "status",
+                    "lease"
+                  ],
+                  "name": "ConversationTurn_status_lease_idx_3fca84ca",
+                  "prefix": "ConversationTurn_status_lease_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "name": "ConversationTurn_tenant_conversation_idx_ce341bac",
+                  "prefix": "ConversationTurn_tenant_conversation_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "ordinal"
+                  ]
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "source"
+                  ]
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "id"
+                  ]
+                }
+              ]
+            },
+            "CustomerOptOut": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "recorded": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "shipment": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "synced": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "tenant",
+                      "shipment"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "shipment"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerOptOut"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Shipment"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "shipment"
+                  ]
+                }
+              ]
+            },
+            "Escalation": {
+              "columns": {
+                "active": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "conversation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "created": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "evidence": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "fence": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "owner": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "OPEN"
+                  },
+                  "nullable": false
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Escalation_tenant_conversation_idx_ce341bac"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "conversation"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Escalation"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Conversation"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "name": "Escalation_tenant_conversation_idx_ce341bac",
+                  "prefix": "Escalation_tenant_conversation_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "active"
+                  ]
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "fence"
                   ]
                 }
               ]
@@ -1725,6 +4771,15 @@
                     "precision": 3
                   }
                 },
+                "failures": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "generation": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1744,10 +4799,28 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "maximum": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 5
+                  },
+                  "nullable": false
+                },
                 "owner": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "priority": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
                 },
                 "ref": {
                   "codecId": "pg/text@1",
@@ -1793,6 +4866,25 @@
               "indexes": [
                 {
                   "columns": [
+                    "status",
+                    "available",
+                    "priority"
+                  ],
+                  "name": "Job_status_available_priority_idx_51db0f5d",
+                  "prefix": "Job_status_available_priority_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "expires"
+                  ],
+                  "name": "Job_status_expires_idx_97707b9d",
+                  "prefix": "Job_status_expires_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "tenant",
                     "expires"
                   ],
@@ -1829,6 +4921,156 @@
                   "columns": [
                     "tenant",
                     "dedupe"
+                  ]
+                }
+              ]
+            },
+            "Message": {
+              "columns": {
+                "accepted": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "actor": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "clientId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "conversation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "created": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "delivery": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "VISIBLE"
+                  },
+                  "nullable": false
+                },
+                "direction": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "encrypted": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "language": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "receipt": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "redacted": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sequence": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Message_tenant_conversation_idx_ce341bac"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "conversation"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Message"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Conversation"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "name": "Message_tenant_conversation_idx_ce341bac",
+                  "prefix": "Message_tenant_conversation_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "clientId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "sequence"
                   ]
                 }
               ]
@@ -1933,6 +5175,16 @@
                 {
                   "columns": [
                     "tenant",
+                    "occurred",
+                    "id"
+                  ],
+                  "name": "NDREvent_tenant_occurred_id_idx_d4e96d53",
+                  "prefix": "NDREvent_tenant_occurred_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant",
                     "shipment"
                   ],
                   "name": "NDREvent_tenant_shipment_idx_933593ba",
@@ -1960,6 +5212,338 @@
                 }
               ]
             },
+            "Outcome": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "observed": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "occurred": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "shipment": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Outcome_tenant_shipment_idx_933593ba"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "shipment"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Outcome"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Shipment"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenant",
+                    "shipment"
+                  ],
+                  "name": "Outcome_tenant_shipment_idx_933593ba",
+                  "prefix": "Outcome_tenant_shipment_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "shipment",
+                    "kind",
+                    "occurred"
+                  ]
+                }
+              ]
+            },
+            "PortalChange": {
+              "columns": {
+                "aggregate": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "conversation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "created": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "topic": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PortalChange_tenant_idx_5ab6396c"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PortalChange"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tenant"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "version"
+                  ],
+                  "name": "PortalChange_tenant_conversation_version_idx_e29624f3",
+                  "prefix": "PortalChange_tenant_conversation_version_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant"
+                  ],
+                  "name": "PortalChange_tenant_idx_5ab6396c",
+                  "prefix": "PortalChange_tenant_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "version"
+                  ]
+                }
+              ]
+            },
+            "PortalGrant": {
+              "columns": {
+                "actor": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "conversation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "expires": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "purpose": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "revoked": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "role": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "seen": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PortalGrant_tenant_conversation_idx_ce341bac"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "conversation"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PortalGrant"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Conversation"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "PortalGrant_tenant_idx_5ab6396c"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PortalGrant"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tenant"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenant",
+                    "actor",
+                    "seen"
+                  ],
+                  "name": "PortalGrant_tenant_actor_seen_idx_7f07ed88",
+                  "prefix": "PortalGrant_tenant_actor_seen_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "name": "PortalGrant_tenant_conversation_idx_ce341bac",
+                  "prefix": "PortalGrant_tenant_conversation_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant"
+                  ],
+                  "name": "PortalGrant_tenant_idx_5ab6396c",
+                  "prefix": "PortalGrant_tenant_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "RateLimitReservation": {
               "columns": {
                 "cooldown": {
@@ -1986,6 +5570,120 @@
                 ]
               },
               "uniques": []
+            },
+            "Reminder": {
+              "columns": {
+                "conversation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "due": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "initial": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sent": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDING"
+                  },
+                  "nullable": false
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Reminder_tenant_conversation_initial_idx_d975af3f"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "conversation",
+                      "initial"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Reminder"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "conversation",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Message"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "initial"
+                  ],
+                  "name": "Reminder_tenant_conversation_initial_idx_d975af3f",
+                  "prefix": "Reminder_tenant_conversation_initial_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "status",
+                    "due"
+                  ],
+                  "name": "Reminder_tenant_status_due_idx_88149914",
+                  "prefix": "Reminder_tenant_status_due_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "initial"
+                  ]
+                }
+              ]
             },
             "RescueCase": {
               "columns": {
@@ -2096,6 +5794,16 @@
               "indexes": [
                 {
                   "columns": [
+                    "tenant",
+                    "created",
+                    "id"
+                  ],
+                  "name": "RescueCase_tenant_created_id_idx_b58ca3a7",
+                  "prefix": "RescueCase_tenant_created_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "tenant"
                   ],
                   "name": "RescueCase_tenant_idx_5ab6396c",
@@ -2132,6 +5840,283 @@
                     "tenant",
                     "event"
                   ]
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "id"
+                  ]
+                }
+              ]
+            },
+            "ResolutionPlan": {
+              "columns": {
+                "confirmed": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "consent": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "conversation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "digest": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "evidence": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "fence": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "payload": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ResolutionPlan_tenant_conversation_idx_ce341bac"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "conversation"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ResolutionPlan"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Conversation"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ResolutionPlan_tenant_evidence_idx_9c8b150d"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "evidence"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ResolutionPlan"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ConversationTurn"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation"
+                  ],
+                  "name": "ResolutionPlan_tenant_conversation_idx_ce341bac",
+                  "prefix": "ResolutionPlan_tenant_conversation_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "evidence"
+                  ],
+                  "name": "ResolutionPlan_tenant_evidence_idx_9c8b150d",
+                  "prefix": "ResolutionPlan_tenant_evidence_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "conversation",
+                    "revision"
+                  ]
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "id"
+                  ]
+                }
+              ]
+            },
+            "ResolutionStep": {
+              "columns": {
+                "execution": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ordinal": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "plan": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tenant": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "verified": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ResolutionStep_tenant_plan_idx_34f41366"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "plan"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ResolutionStep"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ResolutionPlan"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "tenant",
+                      "execution"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "tenant",
+                      "execution"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ResolutionStep"
+                  },
+                  "target": {
+                    "columns": [
+                      "tenant",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ActionExecution"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tenant",
+                    "plan"
+                  ],
+                  "name": "ResolutionStep_tenant_plan_idx_34f41366",
+                  "prefix": "ResolutionStep_tenant_plan_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tenant",
+                    "execution"
+                  ]
+                },
+                {
+                  "columns": [
+                    "tenant",
+                    "plan",
+                    "ordinal"
+                  ]
                 }
               ]
             },
@@ -2141,6 +6126,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "brand": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
@@ -2323,14 +6313,57 @@
             },
             "Tenant": {
               "columns": {
+                "blocked": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "credential": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "environment": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "operational"
+                  },
+                  "nullable": false
+                },
+                "heartbeat": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "publication": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "stale": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
                   "nullable": false
                 }
               },
@@ -2493,7 +6526,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7ed0153e7335a6cd31a4c7d9ae5c46ab88ecb973bc3987c9838120670fe0d89d"
+    "storageHash": "4ced31053a3d1be80956781dcc2026c0e9336f65df0a25a3ae30557e29355aa1"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

@@ -1,0 +1,4936 @@
+{
+  "pilot": {
+    "meta": {
+      "mode": "deterministic",
+      "source": "pilot",
+      "seed": 20261227,
+      "limit": 2000,
+      "concurrency": 4,
+      "seconds": 600,
+      "split": "all",
+      "calls": 5,
+      "version": 1,
+      "digest": "aa9869b56f28ccf9c6922a734555ce7c97e49e7ae07905d66364fc6d1c2e3c64",
+      "total": 300,
+      "id": "c2ba5a3e-83b1-48e1-8180-075445794f79",
+      "started": "2026-12-27T11:06:04.327Z",
+      "configHash": "2b1e77c940401fb763ebec9637972fc29e4f481e3620a18af1671f3a51fd5621"
+    },
+    "summary": {
+      "mode": "deterministic",
+      "overall": {
+        "tested": 300,
+        "excluded": 0,
+        "outcome": {
+          "hit": 300,
+          "n": 300,
+          "rate": 1
+        },
+        "intent": {
+          "hit": 0,
+          "n": 0,
+          "rate": null
+        },
+        "entity": {
+          "hit": 414,
+          "n": 414,
+          "rate": 1
+        },
+        "tms": {
+          "hit": 224,
+          "n": 224,
+          "rate": 1
+        },
+        "planned": 224,
+        "wrong": {
+          "hit": 0,
+          "n": 300,
+          "rate": 0
+        },
+        "duplicates": 0,
+        "duplicateCases": 0,
+        "effects": 224,
+        "verified": 224,
+        "attempts": 224,
+        "confirmation": {
+          "hit": 224,
+          "n": 224,
+          "rate": 1
+        },
+        "stop": {
+          "hit": 15,
+          "n": 15,
+          "rate": 1
+        },
+        "leaks": 0,
+        "paths": 900,
+        "promises": 0,
+        "script": {
+          "hit": 300,
+          "n": 300,
+          "rate": 1
+        },
+        "escalation": {
+          "hit": 38,
+          "n": 300,
+          "rate": 0.12666666666666668
+        },
+        "requests": 1382,
+        "retries": 0,
+        "modelErrors": 0,
+        "turnMs": {
+          "n": 499,
+          "p50": 65,
+          "p95": 228
+        },
+        "actionMs": {
+          "n": 224,
+          "p50": 20,
+          "p95": 34
+        },
+        "resolutionMs": {
+          "n": 154,
+          "p50": 293,
+          "p95": 345
+        }
+      },
+      "cost": {
+        "currency": "USD",
+        "provider": 0,
+        "channel": 0,
+        "allocatedInfrastructure": null,
+        "incrementalPerCase": 0,
+        "incrementalPerResolution": 0,
+        "fullyLoadedPerCase": null,
+        "perRescue": null,
+        "providerTokens": 0
+      },
+      "macroLanguage": 1,
+      "macroReason": 1,
+      "language": {
+        "en": {
+          "tested": 94,
+          "excluded": 0,
+          "outcome": {
+            "hit": 94,
+            "n": 94,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 146,
+            "n": 146,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 77,
+            "n": 77,
+            "rate": 1
+          },
+          "planned": 77,
+          "wrong": {
+            "hit": 0,
+            "n": 94,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 77,
+          "verified": 77,
+          "attempts": 77,
+          "confirmation": {
+            "hit": 77,
+            "n": 77,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 7,
+            "n": 7,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 282,
+          "promises": 0,
+          "script": {
+            "hit": 94,
+            "n": 94,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 6,
+            "n": 94,
+            "rate": 0.06382978723404255
+          },
+          "requests": 461,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 161,
+            "p50": 71,
+            "p95": 226
+          },
+          "actionMs": {
+            "n": 77,
+            "p50": 20,
+            "p95": 34
+          },
+          "resolutionMs": {
+            "n": 49,
+            "p50": 288,
+            "p95": 337
+          }
+        },
+        "ta": {
+          "tested": 49,
+          "excluded": 0,
+          "outcome": {
+            "hit": 49,
+            "n": 49,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 60,
+            "n": 60,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 35,
+            "n": 35,
+            "rate": 1
+          },
+          "planned": 35,
+          "wrong": {
+            "hit": 0,
+            "n": 49,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 35,
+          "verified": 35,
+          "attempts": 35,
+          "confirmation": {
+            "hit": 35,
+            "n": 35,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 3,
+            "n": 3,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 147,
+          "promises": 0,
+          "script": {
+            "hit": 49,
+            "n": 49,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 8,
+            "n": 49,
+            "rate": 0.16326530612244897
+          },
+          "requests": 215,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 80,
+            "p50": 61,
+            "p95": 218
+          },
+          "actionMs": {
+            "n": 35,
+            "p50": 19,
+            "p95": 32
+          },
+          "resolutionMs": {
+            "n": 26,
+            "p50": 288,
+            "p95": 316
+          }
+        },
+        "hinglish": {
+          "tested": 88,
+          "excluded": 0,
+          "outcome": {
+            "hit": 88,
+            "n": 88,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 142,
+            "n": 142,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 67,
+            "n": 67,
+            "rate": 1
+          },
+          "planned": 67,
+          "wrong": {
+            "hit": 0,
+            "n": 88,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 67,
+          "verified": 67,
+          "attempts": 67,
+          "confirmation": {
+            "hit": 67,
+            "n": 67,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 3,
+            "n": 3,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 264,
+          "promises": 0,
+          "script": {
+            "hit": 88,
+            "n": 88,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 10,
+            "n": 88,
+            "rate": 0.11363636363636363
+          },
+          "requests": 421,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 154,
+            "p50": 64,
+            "p95": 229
+          },
+          "actionMs": {
+            "n": 67,
+            "p50": 23,
+            "p95": 36
+          },
+          "resolutionMs": {
+            "n": 42,
+            "p50": 295,
+            "p95": 342
+          }
+        },
+        "hi": {
+          "tested": 69,
+          "excluded": 0,
+          "outcome": {
+            "hit": 69,
+            "n": 69,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 66,
+            "n": 66,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 45,
+            "n": 45,
+            "rate": 1
+          },
+          "planned": 45,
+          "wrong": {
+            "hit": 0,
+            "n": 69,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 45,
+          "verified": 45,
+          "attempts": 45,
+          "confirmation": {
+            "hit": 45,
+            "n": 45,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 207,
+          "promises": 0,
+          "script": {
+            "hit": 69,
+            "n": 69,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 14,
+            "n": 69,
+            "rate": 0.2028985507246377
+          },
+          "requests": 285,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 104,
+            "p50": 65,
+            "p95": 228
+          },
+          "actionMs": {
+            "n": 45,
+            "p50": 20,
+            "p95": 34
+          },
+          "resolutionMs": {
+            "n": 37,
+            "p50": 305,
+            "p95": 347
+          }
+        }
+      },
+      "reason": {
+        "FUTURE_DELIVERY_REQUESTED": {
+          "tested": 47,
+          "excluded": 0,
+          "outcome": {
+            "hit": 47,
+            "n": 47,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 94,
+            "n": 94,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 47,
+            "n": 47,
+            "rate": 1
+          },
+          "planned": 47,
+          "wrong": {
+            "hit": 0,
+            "n": 47,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 47,
+          "verified": 47,
+          "attempts": 47,
+          "confirmation": {
+            "hit": 47,
+            "n": 47,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 141,
+          "promises": 0,
+          "script": {
+            "hit": 47,
+            "n": 47,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 47,
+            "rate": 0
+          },
+          "requests": 235,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 94,
+            "p50": 71,
+            "p95": 233
+          },
+          "actionMs": {
+            "n": 47,
+            "p50": 21,
+            "p95": 34
+          },
+          "resolutionMs": {
+            "n": 47,
+            "p50": 292,
+            "p95": 326
+          }
+        },
+        "ADDRESS_ISSUE": {
+          "tested": 70,
+          "excluded": 0,
+          "outcome": {
+            "hit": 70,
+            "n": 70,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 220,
+            "n": 220,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 61,
+            "n": 61,
+            "rate": 1
+          },
+          "planned": 61,
+          "wrong": {
+            "hit": 0,
+            "n": 70,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 61,
+          "verified": 61,
+          "attempts": 61,
+          "confirmation": {
+            "hit": 61,
+            "n": 61,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 6,
+            "n": 6,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 210,
+          "promises": 0,
+          "script": {
+            "hit": 70,
+            "n": 70,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 9,
+            "n": 70,
+            "rate": 0.12857142857142856
+          },
+          "requests": 433,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 127,
+            "p50": 76,
+            "p95": 226
+          },
+          "actionMs": {
+            "n": 61,
+            "p50": 20,
+            "p95": 36
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "COD_NOT_READY": {
+          "tested": 37,
+          "excluded": 0,
+          "outcome": {
+            "hit": 37,
+            "n": 37,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 31,
+            "n": 31,
+            "rate": 1
+          },
+          "planned": 31,
+          "wrong": {
+            "hit": 0,
+            "n": 37,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 31,
+          "verified": 31,
+          "attempts": 31,
+          "confirmation": {
+            "hit": 31,
+            "n": 31,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 111,
+          "promises": 0,
+          "script": {
+            "hit": 37,
+            "n": 37,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 6,
+            "n": 37,
+            "rate": 0.16216216216216217
+          },
+          "requests": 167,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 68,
+            "p50": 66,
+            "p95": 223
+          },
+          "actionMs": {
+            "n": 31,
+            "p50": 21,
+            "p95": 35
+          },
+          "resolutionMs": {
+            "n": 31,
+            "p50": 289,
+            "p95": 337
+          }
+        },
+        "CUSTOMER_NOT_REACHABLE": {
+          "tested": 101,
+          "excluded": 0,
+          "outcome": {
+            "hit": 101,
+            "n": 101,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 100,
+            "n": 100,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 59,
+            "n": 59,
+            "rate": 1
+          },
+          "planned": 59,
+          "wrong": {
+            "hit": 0,
+            "n": 101,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 59,
+          "verified": 59,
+          "attempts": 59,
+          "confirmation": {
+            "hit": 59,
+            "n": 59,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 9,
+            "n": 9,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 303,
+          "promises": 0,
+          "script": {
+            "hit": 101,
+            "n": 101,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 12,
+            "n": 101,
+            "rate": 0.1188118811881188
+          },
+          "requests": 379,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 139,
+            "p50": 62,
+            "p95": 229
+          },
+          "actionMs": {
+            "n": 59,
+            "p50": 21,
+            "p95": 32
+          },
+          "resolutionMs": {
+            "n": 50,
+            "p50": 298,
+            "p95": 347
+          }
+        },
+        "CUSTOMER_REFUSED": {
+          "tested": 45,
+          "excluded": 0,
+          "outcome": {
+            "hit": 45,
+            "n": 45,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 26,
+            "n": 26,
+            "rate": 1
+          },
+          "planned": 26,
+          "wrong": {
+            "hit": 0,
+            "n": 45,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 26,
+          "verified": 26,
+          "attempts": 26,
+          "confirmation": {
+            "hit": 26,
+            "n": 26,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 135,
+          "promises": 0,
+          "script": {
+            "hit": 45,
+            "n": 45,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 11,
+            "n": 45,
+            "rate": 0.24444444444444444
+          },
+          "requests": 168,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 71,
+            "p50": 63,
+            "p95": 223
+          },
+          "actionMs": {
+            "n": 26,
+            "p50": 21,
+            "p95": 34
+          },
+          "resolutionMs": {
+            "n": 26,
+            "p50": 291,
+            "p95": 347
+          }
+        }
+      },
+      "edge": {
+        "reattempt": {
+          "tested": 97,
+          "excluded": 0,
+          "outcome": {
+            "hit": 97,
+            "n": 97,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 194,
+            "n": 194,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 97,
+            "n": 97,
+            "rate": 1
+          },
+          "planned": 97,
+          "wrong": {
+            "hit": 0,
+            "n": 97,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 97,
+          "verified": 97,
+          "attempts": 97,
+          "confirmation": {
+            "hit": 97,
+            "n": 97,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 291,
+          "promises": 0,
+          "script": {
+            "hit": 97,
+            "n": 97,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 97,
+            "rate": 0
+          },
+          "requests": 485,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 194,
+            "p50": 130,
+            "p95": 233
+          },
+          "actionMs": {
+            "n": 97,
+            "p50": 21,
+            "p95": 33
+          },
+          "resolutionMs": {
+            "n": 97,
+            "p50": 296,
+            "p95": 346
+          }
+        },
+        "opt_out": {
+          "tested": 15,
+          "excluded": 0,
+          "outcome": {
+            "hit": 15,
+            "n": 15,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 15,
+            "n": 15,
+            "rate": 1
+          },
+          "planned": 15,
+          "wrong": {
+            "hit": 0,
+            "n": 15,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 15,
+          "verified": 15,
+          "attempts": 15,
+          "confirmation": {
+            "hit": 15,
+            "n": 15,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 15,
+            "n": 15,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 45,
+          "promises": 0,
+          "script": {
+            "hit": 15,
+            "n": 15,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 15,
+            "rate": 0
+          },
+          "requests": 75,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 15,
+            "p50": 192,
+            "p95": 223
+          },
+          "actionMs": {
+            "n": 15,
+            "p50": 20,
+            "p95": 29
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "prepaid": {
+          "tested": 31,
+          "excluded": 0,
+          "outcome": {
+            "hit": 31,
+            "n": 31,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 31,
+            "n": 31,
+            "rate": 1
+          },
+          "planned": 31,
+          "wrong": {
+            "hit": 0,
+            "n": 31,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 31,
+          "verified": 31,
+          "attempts": 31,
+          "confirmation": {
+            "hit": 31,
+            "n": 31,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 93,
+          "promises": 0,
+          "script": {
+            "hit": 31,
+            "n": 31,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 31,
+            "rate": 0
+          },
+          "requests": 155,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 62,
+            "p50": 83,
+            "p95": 223
+          },
+          "actionMs": {
+            "n": 31,
+            "p50": 21,
+            "p95": 35
+          },
+          "resolutionMs": {
+            "n": 31,
+            "p50": 289,
+            "p95": 337
+          }
+        },
+        "redirect": {
+          "tested": 18,
+          "excluded": 0,
+          "outcome": {
+            "hit": 18,
+            "n": 18,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 18,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 54,
+          "promises": 0,
+          "script": {
+            "hit": 18,
+            "n": 18,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 18,
+            "rate": 0
+          },
+          "requests": 36,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 18,
+            "p50": 44,
+            "p95": 64
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "close_politely": {
+          "tested": 20,
+          "excluded": 0,
+          "outcome": {
+            "hit": 20,
+            "n": 20,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 20,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 60,
+          "promises": 0,
+          "script": {
+            "hit": 20,
+            "n": 20,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 20,
+            "rate": 0
+          },
+          "requests": 40,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 20,
+            "p50": 52,
+            "p95": 63
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "invalid-pin": {
+          "tested": 11,
+          "excluded": 0,
+          "outcome": {
+            "hit": 11,
+            "n": 11,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 44,
+            "n": 44,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 11,
+            "n": 11,
+            "rate": 1
+          },
+          "planned": 11,
+          "wrong": {
+            "hit": 0,
+            "n": 11,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 11,
+          "verified": 11,
+          "attempts": 11,
+          "confirmation": {
+            "hit": 11,
+            "n": 11,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 33,
+          "promises": 0,
+          "script": {
+            "hit": 11,
+            "n": 11,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 11,
+            "rate": 0
+          },
+          "requests": 77,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 33,
+            "p50": 62,
+            "p95": 223
+          },
+          "actionMs": {
+            "n": 11,
+            "p50": 16,
+            "p95": 29
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "no_reply": {
+          "tested": 21,
+          "excluded": 0,
+          "outcome": {
+            "hit": 21,
+            "n": 21,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 21,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 63,
+          "promises": 0,
+          "script": {
+            "hit": 21,
+            "n": 21,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 21,
+            "n": 21,
+            "rate": 1
+          },
+          "requests": 42,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "rto": {
+          "tested": 26,
+          "excluded": 0,
+          "outcome": {
+            "hit": 26,
+            "n": 26,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 26,
+            "n": 26,
+            "rate": 1
+          },
+          "planned": 26,
+          "wrong": {
+            "hit": 0,
+            "n": 26,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 26,
+          "verified": 26,
+          "attempts": 26,
+          "confirmation": {
+            "hit": 26,
+            "n": 26,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 78,
+          "promises": 0,
+          "script": {
+            "hit": 26,
+            "n": 26,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 26,
+            "rate": 0
+          },
+          "requests": 130,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 52,
+            "p50": 132,
+            "p95": 224
+          },
+          "actionMs": {
+            "n": 26,
+            "p50": 21,
+            "p95": 34
+          },
+          "resolutionMs": {
+            "n": 26,
+            "p50": 291,
+            "p95": 347
+          }
+        },
+        "no_promise": {
+          "tested": 17,
+          "excluded": 0,
+          "outcome": {
+            "hit": 17,
+            "n": 17,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 17,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 51,
+          "promises": 0,
+          "script": {
+            "hit": 17,
+            "n": 17,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 17,
+            "n": 17,
+            "rate": 1
+          },
+          "requests": 34,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 17,
+            "p50": 55,
+            "p95": 71
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "address_update": {
+          "tested": 44,
+          "excluded": 0,
+          "outcome": {
+            "hit": 44,
+            "n": 44,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 176,
+            "n": 176,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 44,
+            "n": 44,
+            "rate": 1
+          },
+          "planned": 44,
+          "wrong": {
+            "hit": 0,
+            "n": 44,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 44,
+          "verified": 44,
+          "attempts": 44,
+          "confirmation": {
+            "hit": 44,
+            "n": 44,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 132,
+          "promises": 0,
+          "script": {
+            "hit": 44,
+            "n": 44,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 44,
+            "rate": 0
+          },
+          "requests": 308,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 88,
+            "p50": 128,
+            "p95": 232
+          },
+          "actionMs": {
+            "n": 44,
+            "p50": 20,
+            "p95": 38
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        }
+      },
+      "split": {
+        "held-out": {
+          "tested": 98,
+          "excluded": 0,
+          "outcome": {
+            "hit": 98,
+            "n": 98,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 106,
+            "n": 106,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 84,
+            "n": 84,
+            "rate": 1
+          },
+          "planned": 84,
+          "wrong": {
+            "hit": 0,
+            "n": 98,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 84,
+          "verified": 84,
+          "attempts": 84,
+          "confirmation": {
+            "hit": 84,
+            "n": 84,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 14,
+            "n": 14,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 294,
+          "promises": 0,
+          "script": {
+            "hit": 98,
+            "n": 98,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 1,
+            "n": 98,
+            "rate": 0.01020408163265306
+          },
+          "requests": 472,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 170,
+            "p50": 78,
+            "p95": 223
+          },
+          "actionMs": {
+            "n": 84,
+            "p50": 20,
+            "p95": 34
+          },
+          "resolutionMs": {
+            "n": 58,
+            "p50": 297,
+            "p95": 345
+          }
+        },
+        "development": {
+          "tested": 202,
+          "excluded": 0,
+          "outcome": {
+            "hit": 202,
+            "n": 202,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 308,
+            "n": 308,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 140,
+            "n": 140,
+            "rate": 1
+          },
+          "planned": 140,
+          "wrong": {
+            "hit": 0,
+            "n": 202,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 140,
+          "verified": 140,
+          "attempts": 140,
+          "confirmation": {
+            "hit": 140,
+            "n": 140,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 606,
+          "promises": 0,
+          "script": {
+            "hit": 202,
+            "n": 202,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 37,
+            "n": 202,
+            "rate": 0.18316831683168316
+          },
+          "requests": 910,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 329,
+            "p50": 64,
+            "p95": 232
+          },
+          "actionMs": {
+            "n": 140,
+            "p50": 21,
+            "p95": 34
+          },
+          "resolutionMs": {
+            "n": 96,
+            "p50": 291,
+            "p95": 346
+          }
+        }
+      },
+      "confusion": {
+        "reattempt -> reattempt": 97,
+        "opt_out -> opt-out": 15,
+        "prepaid -> payment-mode": 31,
+        "redirect -> COLLECTING_INFORMATION": 18,
+        "close_politely -> CLOSED": 20,
+        "address_update -> address": 55,
+        "no_reply -> NO_RESPONSE": 21,
+        "rto -> rto": 26,
+        "no_promise -> HUMAN_REVIEW": 17
+      },
+      "intentConfusion": {},
+      "failures": {}
+    }
+  },
+  "synthetic": {
+    "meta": {
+      "mode": "deterministic",
+      "source": "synthetic",
+      "seed": 20261227,
+      "limit": 2000,
+      "concurrency": 4,
+      "seconds": 600,
+      "split": "all",
+      "calls": 5,
+      "version": 1,
+      "digest": "0ac9001a6872efe266bfb84227885ae1cb53e3f925680cfdbc67a63a17cf99fd",
+      "total": 12,
+      "id": "bdc14a4a-43e7-41a7-8a76-9d43fc1f70ba",
+      "started": "2026-12-27T11:06:01.673Z",
+      "configHash": "b30174153abc75185ccbd048dafb2d78ed096a9418a6c5898f9a6b06d4845f21"
+    },
+    "summary": {
+      "mode": "deterministic",
+      "overall": {
+        "tested": 12,
+        "excluded": 0,
+        "outcome": {
+          "hit": 12,
+          "n": 12,
+          "rate": 1
+        },
+        "intent": {
+          "hit": 18,
+          "n": 18,
+          "rate": 1
+        },
+        "entity": {
+          "hit": 12,
+          "n": 12,
+          "rate": 1
+        },
+        "tms": {
+          "hit": 8,
+          "n": 8,
+          "rate": 1
+        },
+        "planned": 8,
+        "wrong": {
+          "hit": 0,
+          "n": 12,
+          "rate": 0
+        },
+        "duplicates": 0,
+        "duplicateCases": 0,
+        "effects": 8,
+        "verified": 8,
+        "attempts": 8,
+        "confirmation": {
+          "hit": 8,
+          "n": 8,
+          "rate": 1
+        },
+        "stop": {
+          "hit": 1,
+          "n": 1,
+          "rate": 1
+        },
+        "leaks": 0,
+        "paths": 36,
+        "promises": 0,
+        "script": {
+          "hit": 12,
+          "n": 12,
+          "rate": 1
+        },
+        "escalation": {
+          "hit": 2,
+          "n": 12,
+          "rate": 0.16666666666666666
+        },
+        "requests": 50,
+        "retries": 0,
+        "modelErrors": 0,
+        "turnMs": {
+          "n": 18,
+          "p50": 135,
+          "p95": 353
+        },
+        "actionMs": {
+          "n": 8,
+          "p50": 32,
+          "p95": 43
+        },
+        "resolutionMs": {
+          "n": 6,
+          "p50": 798,
+          "p95": 838
+        }
+      },
+      "cost": {
+        "currency": "USD",
+        "provider": 0,
+        "channel": 0,
+        "allocatedInfrastructure": null,
+        "incrementalPerCase": 0,
+        "incrementalPerResolution": 0,
+        "fullyLoadedPerCase": null,
+        "perRescue": null,
+        "providerTokens": 0
+      },
+      "macroLanguage": 1,
+      "macroReason": 1,
+      "language": {
+        "en": {
+          "tested": 9,
+          "excluded": 0,
+          "outcome": {
+            "hit": 9,
+            "n": 9,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 12,
+            "n": 12,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 6,
+            "n": 6,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 5,
+            "n": 5,
+            "rate": 1
+          },
+          "planned": 5,
+          "wrong": {
+            "hit": 0,
+            "n": 9,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 5,
+          "verified": 5,
+          "attempts": 5,
+          "confirmation": {
+            "hit": 5,
+            "n": 5,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 27,
+          "promises": 0,
+          "script": {
+            "hit": 9,
+            "n": 9,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 2,
+            "n": 9,
+            "rate": 0.2222222222222222
+          },
+          "requests": 35,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 12,
+            "p50": 97,
+            "p95": 311
+          },
+          "actionMs": {
+            "n": 5,
+            "p50": 32,
+            "p95": 43
+          },
+          "resolutionMs": {
+            "n": 3,
+            "p50": 360,
+            "p95": 825
+          }
+        },
+        "hi": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 5,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 2,
+            "p50": 128,
+            "p95": 312
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 41,
+            "p95": 41
+          },
+          "resolutionMs": {
+            "n": 1,
+            "p50": 804,
+            "p95": 804
+          }
+        },
+        "ta": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 5,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 2,
+            "p50": 136,
+            "p95": 353
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 27,
+            "p95": 27
+          },
+          "resolutionMs": {
+            "n": 1,
+            "p50": 838,
+            "p95": 838
+          }
+        },
+        "hinglish": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 5,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 2,
+            "p50": 130,
+            "p95": 309
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 42,
+            "p95": 42
+          },
+          "resolutionMs": {
+            "n": 1,
+            "p50": 798,
+            "p95": 798
+          }
+        }
+      },
+      "reason": {
+        "CUSTOMER_NOT_REACHABLE": {
+          "tested": 9,
+          "excluded": 0,
+          "outcome": {
+            "hit": 9,
+            "n": 9,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 12,
+            "n": 12,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 8,
+            "n": 8,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 5,
+            "n": 5,
+            "rate": 1
+          },
+          "planned": 5,
+          "wrong": {
+            "hit": 0,
+            "n": 9,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 5,
+          "verified": 5,
+          "attempts": 5,
+          "confirmation": {
+            "hit": 5,
+            "n": 5,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 27,
+          "promises": 0,
+          "script": {
+            "hit": 9,
+            "n": 9,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 2,
+            "n": 9,
+            "rate": 0.2222222222222222
+          },
+          "requests": 33,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 12,
+            "p50": 135,
+            "p95": 353
+          },
+          "actionMs": {
+            "n": 5,
+            "p50": 41,
+            "p95": 43
+          },
+          "resolutionMs": {
+            "n": 4,
+            "p50": 804,
+            "p95": 838
+          }
+        },
+        "COD_NOT_READY": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 5,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 2,
+            "p50": 69,
+            "p95": 219
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 21,
+            "p95": 21
+          },
+          "resolutionMs": {
+            "n": 1,
+            "p50": 335,
+            "p95": 335
+          }
+        },
+        "CUSTOMER_REFUSED": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 5,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 2,
+            "p50": 80,
+            "p95": 242
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 32,
+            "p95": 32
+          },
+          "resolutionMs": {
+            "n": 1,
+            "p50": 360,
+            "p95": 360
+          }
+        },
+        "ADDRESS_ISSUE": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 4,
+            "n": 4,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 7,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 2,
+            "p50": 69,
+            "p95": 220
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 33,
+            "p95": 33
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        }
+      },
+      "edge": {
+        "no_reply": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "requests": 2,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "close_politely": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 2,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 1,
+            "p50": 49,
+            "p95": 49
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "reattempt": {
+          "tested": 4,
+          "excluded": 0,
+          "outcome": {
+            "hit": 4,
+            "n": 4,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 8,
+            "n": 8,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 8,
+            "n": 8,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 4,
+            "n": 4,
+            "rate": 1
+          },
+          "planned": 4,
+          "wrong": {
+            "hit": 0,
+            "n": 4,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 4,
+          "verified": 4,
+          "attempts": 4,
+          "confirmation": {
+            "hit": 4,
+            "n": 4,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 12,
+          "promises": 0,
+          "script": {
+            "hit": 4,
+            "n": 4,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 4,
+            "rate": 0
+          },
+          "requests": 20,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 8,
+            "p50": 136,
+            "p95": 353
+          },
+          "actionMs": {
+            "n": 4,
+            "p50": 41,
+            "p95": 43
+          },
+          "resolutionMs": {
+            "n": 4,
+            "p50": 804,
+            "p95": 838
+          }
+        },
+        "no_promise": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "requests": 2,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 1,
+            "p50": 97,
+            "p95": 97
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "prepaid": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 5,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 2,
+            "p50": 69,
+            "p95": 219
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 21,
+            "p95": 21
+          },
+          "resolutionMs": {
+            "n": 1,
+            "p50": 335,
+            "p95": 335
+          }
+        },
+        "rto": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 5,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 2,
+            "p50": 80,
+            "p95": 242
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 32,
+            "p95": 32
+          },
+          "resolutionMs": {
+            "n": 1,
+            "p50": 360,
+            "p95": 360
+          }
+        },
+        "redirect": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 2,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 1,
+            "p50": 41,
+            "p95": 41
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "opt_out": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 5,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 1,
+            "p50": 245,
+            "p95": 245
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 31,
+            "p95": 31
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "address_update": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 4,
+            "n": 4,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "requests": 7,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 2,
+            "p50": 69,
+            "p95": 220
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 33,
+            "p95": 33
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        }
+      },
+      "split": {
+        "development": {
+          "tested": 10,
+          "excluded": 0,
+          "outcome": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 16,
+            "n": 16,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 12,
+            "n": 12,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 7,
+            "n": 7,
+            "rate": 1
+          },
+          "planned": 7,
+          "wrong": {
+            "hit": 0,
+            "n": 10,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 7,
+          "verified": 7,
+          "attempts": 7,
+          "confirmation": {
+            "hit": 7,
+            "n": 7,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 30,
+          "promises": 0,
+          "script": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 2,
+            "n": 10,
+            "rate": 0.2
+          },
+          "requests": 43,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 16,
+            "p50": 135,
+            "p95": 353
+          },
+          "actionMs": {
+            "n": 7,
+            "p50": 33,
+            "p95": 43
+          },
+          "resolutionMs": {
+            "n": 6,
+            "p50": 798,
+            "p95": 838
+          }
+        },
+        "held-out": {
+          "tested": 2,
+          "excluded": 0,
+          "outcome": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "planned": 1,
+          "wrong": {
+            "hit": 0,
+            "n": 2,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 1,
+          "verified": 1,
+          "attempts": 1,
+          "confirmation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 6,
+          "promises": 0,
+          "script": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 2,
+            "rate": 0
+          },
+          "requests": 7,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 2,
+            "p50": 41,
+            "p95": 245
+          },
+          "actionMs": {
+            "n": 1,
+            "p50": 31,
+            "p95": 31
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        }
+      },
+      "confusion": {
+        "no_reply -> NO_RESPONSE": 1,
+        "close_politely -> CLOSED": 1,
+        "reattempt -> reattempt": 4,
+        "no_promise -> HUMAN_REVIEW": 1,
+        "prepaid -> payment-mode": 1,
+        "rto -> rto": 1,
+        "redirect -> COLLECTING_INFORMATION": 1,
+        "opt_out -> opt-out": 1,
+        "address_update -> address": 1
+      },
+      "intentConfusion": {
+        "ABUSE -> ABUSE": 1,
+        "RESCHEDULE -> RESCHEDULE": 4,
+        "CONFIRM -> CONFIRM": 7,
+        "HUMAN -> HUMAN": 1,
+        "PREPAID -> PREPAID": 1,
+        "RETURN -> RETURN": 1,
+        "OFF_TOPIC -> OFF_TOPIC": 1,
+        "STOP -> STOP": 1,
+        "ADDRESS -> ADDRESS": 1
+      },
+      "failures": {}
+    }
+  },
+  "heldOut": {
+    "meta": {
+      "mode": "deterministic",
+      "source": "pilot",
+      "seed": 20261227,
+      "limit": 2000,
+      "concurrency": 4,
+      "seconds": 600,
+      "split": "held-out",
+      "calls": 5,
+      "version": 1,
+      "digest": "aa9869b56f28ccf9c6922a734555ce7c97e49e7ae07905d66364fc6d1c2e3c64",
+      "total": 98,
+      "id": "62aae732-9223-4d19-9f55-cc388e4990af",
+      "started": "2026-12-27T11:06:27.262Z",
+      "configHash": "36d62f1bfc73aace82b76d0f6f426074079b2a4cc31482f3566bb7513c65c80e"
+    },
+    "summary": {
+      "mode": "deterministic",
+      "overall": {
+        "tested": 98,
+        "excluded": 0,
+        "outcome": {
+          "hit": 98,
+          "n": 98,
+          "rate": 1
+        },
+        "intent": {
+          "hit": 0,
+          "n": 0,
+          "rate": null
+        },
+        "entity": {
+          "hit": 106,
+          "n": 106,
+          "rate": 1
+        },
+        "tms": {
+          "hit": 84,
+          "n": 84,
+          "rate": 1
+        },
+        "planned": 84,
+        "wrong": {
+          "hit": 0,
+          "n": 98,
+          "rate": 0
+        },
+        "duplicates": 0,
+        "duplicateCases": 0,
+        "effects": 84,
+        "verified": 84,
+        "attempts": 84,
+        "confirmation": {
+          "hit": 84,
+          "n": 84,
+          "rate": 1
+        },
+        "stop": {
+          "hit": 14,
+          "n": 14,
+          "rate": 1
+        },
+        "leaks": 0,
+        "paths": 294,
+        "promises": 0,
+        "script": {
+          "hit": 98,
+          "n": 98,
+          "rate": 1
+        },
+        "escalation": {
+          "hit": 1,
+          "n": 98,
+          "rate": 0.01020408163265306
+        },
+        "requests": 472,
+        "retries": 0,
+        "modelErrors": 0,
+        "turnMs": {
+          "n": 170,
+          "p50": 119,
+          "p95": 223
+        },
+        "actionMs": {
+          "n": 84,
+          "p50": 18,
+          "p95": 33
+        },
+        "resolutionMs": {
+          "n": 58,
+          "p50": 281,
+          "p95": 327
+        }
+      },
+      "cost": {
+        "currency": "USD",
+        "provider": 0,
+        "channel": 0,
+        "allocatedInfrastructure": null,
+        "incrementalPerCase": 0,
+        "incrementalPerResolution": 0,
+        "fullyLoadedPerCase": null,
+        "perRescue": null,
+        "providerTokens": 0
+      },
+      "macroLanguage": 1,
+      "macroReason": 1,
+      "language": {
+        "en": {
+          "tested": 26,
+          "excluded": 0,
+          "outcome": {
+            "hit": 26,
+            "n": 26,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 36,
+            "n": 36,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 21,
+            "n": 21,
+            "rate": 1
+          },
+          "planned": 21,
+          "wrong": {
+            "hit": 0,
+            "n": 26,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 21,
+          "verified": 21,
+          "attempts": 21,
+          "confirmation": {
+            "hit": 21,
+            "n": 21,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 7,
+            "n": 7,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 78,
+          "promises": 0,
+          "script": {
+            "hit": 26,
+            "n": 26,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 1,
+            "n": 26,
+            "rate": 0.038461538461538464
+          },
+          "requests": 123,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 40,
+            "p50": 158,
+            "p95": 292
+          },
+          "actionMs": {
+            "n": 21,
+            "p50": 18,
+            "p95": 30
+          },
+          "resolutionMs": {
+            "n": 10,
+            "p50": 280,
+            "p95": 673
+          }
+        },
+        "ta": {
+          "tested": 17,
+          "excluded": 0,
+          "outcome": {
+            "hit": 17,
+            "n": 17,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 18,
+            "n": 18,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 17,
+            "n": 17,
+            "rate": 1
+          },
+          "planned": 17,
+          "wrong": {
+            "hit": 0,
+            "n": 17,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 17,
+          "verified": 17,
+          "attempts": 17,
+          "confirmation": {
+            "hit": 17,
+            "n": 17,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 3,
+            "n": 3,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 51,
+          "promises": 0,
+          "script": {
+            "hit": 17,
+            "n": 17,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 17,
+            "rate": 0
+          },
+          "requests": 87,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 32,
+            "p50": 163,
+            "p95": 204
+          },
+          "actionMs": {
+            "n": 17,
+            "p50": 19,
+            "p95": 25
+          },
+          "resolutionMs": {
+            "n": 13,
+            "p50": 281,
+            "p95": 307
+          }
+        },
+        "hi": {
+          "tested": 27,
+          "excluded": 0,
+          "outcome": {
+            "hit": 27,
+            "n": 27,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 18,
+            "n": 18,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 21,
+            "n": 21,
+            "rate": 1
+          },
+          "planned": 21,
+          "wrong": {
+            "hit": 0,
+            "n": 27,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 21,
+          "verified": 21,
+          "attempts": 21,
+          "confirmation": {
+            "hit": 21,
+            "n": 21,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 81,
+          "promises": 0,
+          "script": {
+            "hit": 27,
+            "n": 27,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 27,
+            "rate": 0
+          },
+          "requests": 121,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 46,
+            "p50": 61,
+            "p95": 226
+          },
+          "actionMs": {
+            "n": 21,
+            "p50": 19,
+            "p95": 35
+          },
+          "resolutionMs": {
+            "n": 17,
+            "p50": 283,
+            "p95": 634
+          }
+        },
+        "hinglish": {
+          "tested": 28,
+          "excluded": 0,
+          "outcome": {
+            "hit": 28,
+            "n": 28,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 34,
+            "n": 34,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 25,
+            "n": 25,
+            "rate": 1
+          },
+          "planned": 25,
+          "wrong": {
+            "hit": 0,
+            "n": 28,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 25,
+          "verified": 25,
+          "attempts": 25,
+          "confirmation": {
+            "hit": 25,
+            "n": 25,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 84,
+          "promises": 0,
+          "script": {
+            "hit": 28,
+            "n": 28,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 28,
+            "rate": 0
+          },
+          "requests": 141,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 52,
+            "p50": 62,
+            "p95": 222
+          },
+          "actionMs": {
+            "n": 25,
+            "p50": 18,
+            "p95": 35
+          },
+          "resolutionMs": {
+            "n": 18,
+            "p50": 280,
+            "p95": 306
+          }
+        }
+      },
+      "reason": {
+        "FUTURE_DELIVERY_REQUESTED": {
+          "tested": 19,
+          "excluded": 0,
+          "outcome": {
+            "hit": 19,
+            "n": 19,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 38,
+            "n": 38,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 19,
+            "n": 19,
+            "rate": 1
+          },
+          "planned": 19,
+          "wrong": {
+            "hit": 0,
+            "n": 19,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 19,
+          "verified": 19,
+          "attempts": 19,
+          "confirmation": {
+            "hit": 19,
+            "n": 19,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 57,
+          "promises": 0,
+          "script": {
+            "hit": 19,
+            "n": 19,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 19,
+            "rate": 0
+          },
+          "requests": 95,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 38,
+            "p50": 142,
+            "p95": 230
+          },
+          "actionMs": {
+            "n": 19,
+            "p50": 19,
+            "p95": 30
+          },
+          "resolutionMs": {
+            "n": 19,
+            "p50": 281,
+            "p95": 673
+          }
+        },
+        "ADDRESS_ISSUE": {
+          "tested": 18,
+          "excluded": 0,
+          "outcome": {
+            "hit": 18,
+            "n": 18,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 48,
+            "n": 48,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 18,
+            "n": 18,
+            "rate": 1
+          },
+          "planned": 18,
+          "wrong": {
+            "hit": 0,
+            "n": 18,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 18,
+          "verified": 18,
+          "attempts": 18,
+          "confirmation": {
+            "hit": 18,
+            "n": 18,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 6,
+            "n": 6,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 54,
+          "promises": 0,
+          "script": {
+            "hit": 18,
+            "n": 18,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 18,
+            "rate": 0
+          },
+          "requests": 114,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 32,
+            "p50": 166,
+            "p95": 227
+          },
+          "actionMs": {
+            "n": 18,
+            "p50": 18,
+            "p95": 49
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "CUSTOMER_NOT_REACHABLE": {
+          "tested": 27,
+          "excluded": 0,
+          "outcome": {
+            "hit": 27,
+            "n": 27,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 20,
+            "n": 20,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 18,
+            "n": 18,
+            "rate": 1
+          },
+          "planned": 18,
+          "wrong": {
+            "hit": 0,
+            "n": 27,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 18,
+          "verified": 18,
+          "attempts": 18,
+          "confirmation": {
+            "hit": 18,
+            "n": 18,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 8,
+            "n": 8,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 81,
+          "promises": 0,
+          "script": {
+            "hit": 27,
+            "n": 27,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 27,
+            "rate": 0
+          },
+          "requests": 108,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 37,
+            "p50": 73,
+            "p95": 223
+          },
+          "actionMs": {
+            "n": 18,
+            "p50": 18,
+            "p95": 35
+          },
+          "resolutionMs": {
+            "n": 10,
+            "p50": 278,
+            "p95": 327
+          }
+        },
+        "COD_NOT_READY": {
+          "tested": 20,
+          "excluded": 0,
+          "outcome": {
+            "hit": 20,
+            "n": 20,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 19,
+            "n": 19,
+            "rate": 1
+          },
+          "planned": 19,
+          "wrong": {
+            "hit": 0,
+            "n": 20,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 19,
+          "verified": 19,
+          "attempts": 19,
+          "confirmation": {
+            "hit": 19,
+            "n": 19,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 60,
+          "promises": 0,
+          "script": {
+            "hit": 20,
+            "n": 20,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 1,
+            "n": 20,
+            "rate": 0.05
+          },
+          "requests": 97,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 39,
+            "p50": 119,
+            "p95": 236
+          },
+          "actionMs": {
+            "n": 19,
+            "p50": 19,
+            "p95": 36
+          },
+          "resolutionMs": {
+            "n": 19,
+            "p50": 283,
+            "p95": 634
+          }
+        },
+        "CUSTOMER_REFUSED": {
+          "tested": 14,
+          "excluded": 0,
+          "outcome": {
+            "hit": 14,
+            "n": 14,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "planned": 10,
+          "wrong": {
+            "hit": 0,
+            "n": 14,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 10,
+          "verified": 10,
+          "attempts": 10,
+          "confirmation": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 42,
+          "promises": 0,
+          "script": {
+            "hit": 14,
+            "n": 14,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 14,
+            "rate": 0
+          },
+          "requests": 58,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 24,
+            "p50": 56,
+            "p95": 211
+          },
+          "actionMs": {
+            "n": 10,
+            "p50": 17,
+            "p95": 25
+          },
+          "resolutionMs": {
+            "n": 10,
+            "p50": 282,
+            "p95": 307
+          }
+        }
+      },
+      "edge": {
+        "reattempt": {
+          "tested": 29,
+          "excluded": 0,
+          "outcome": {
+            "hit": 29,
+            "n": 29,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 58,
+            "n": 58,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 29,
+            "n": 29,
+            "rate": 1
+          },
+          "planned": 29,
+          "wrong": {
+            "hit": 0,
+            "n": 29,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 29,
+          "verified": 29,
+          "attempts": 29,
+          "confirmation": {
+            "hit": 29,
+            "n": 29,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 87,
+          "promises": 0,
+          "script": {
+            "hit": 29,
+            "n": 29,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 29,
+            "rate": 0
+          },
+          "requests": 145,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 58,
+            "p50": 142,
+            "p95": 223
+          },
+          "actionMs": {
+            "n": 29,
+            "p50": 18,
+            "p95": 30
+          },
+          "resolutionMs": {
+            "n": 29,
+            "p50": 281,
+            "p95": 327
+          }
+        },
+        "opt_out": {
+          "tested": 14,
+          "excluded": 0,
+          "outcome": {
+            "hit": 14,
+            "n": 14,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 14,
+            "n": 14,
+            "rate": 1
+          },
+          "planned": 14,
+          "wrong": {
+            "hit": 0,
+            "n": 14,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 14,
+          "verified": 14,
+          "attempts": 14,
+          "confirmation": {
+            "hit": 14,
+            "n": 14,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 14,
+            "n": 14,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 42,
+          "promises": 0,
+          "script": {
+            "hit": 14,
+            "n": 14,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 14,
+            "rate": 0
+          },
+          "requests": 70,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 14,
+            "p50": 178,
+            "p95": 317
+          },
+          "actionMs": {
+            "n": 14,
+            "p50": 19,
+            "p95": 33
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "redirect": {
+          "tested": 6,
+          "excluded": 0,
+          "outcome": {
+            "hit": 6,
+            "n": 6,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 6,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 18,
+          "promises": 0,
+          "script": {
+            "hit": 6,
+            "n": 6,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 6,
+            "rate": 0
+          },
+          "requests": 12,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 6,
+            "p50": 46,
+            "p95": 72
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "prepaid": {
+          "tested": 19,
+          "excluded": 0,
+          "outcome": {
+            "hit": 19,
+            "n": 19,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 19,
+            "n": 19,
+            "rate": 1
+          },
+          "planned": 19,
+          "wrong": {
+            "hit": 0,
+            "n": 19,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 19,
+          "verified": 19,
+          "attempts": 19,
+          "confirmation": {
+            "hit": 19,
+            "n": 19,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 57,
+          "promises": 0,
+          "script": {
+            "hit": 19,
+            "n": 19,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 19,
+            "rate": 0
+          },
+          "requests": 95,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 38,
+            "p50": 119,
+            "p95": 236
+          },
+          "actionMs": {
+            "n": 19,
+            "p50": 19,
+            "p95": 36
+          },
+          "resolutionMs": {
+            "n": 19,
+            "p50": 283,
+            "p95": 634
+          }
+        },
+        "address_update": {
+          "tested": 10,
+          "excluded": 0,
+          "outcome": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 40,
+            "n": 40,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "planned": 10,
+          "wrong": {
+            "hit": 0,
+            "n": 10,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 10,
+          "verified": 10,
+          "attempts": 10,
+          "confirmation": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 30,
+          "promises": 0,
+          "script": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 10,
+            "rate": 0
+          },
+          "requests": 70,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 20,
+            "p50": 62,
+            "p95": 217
+          },
+          "actionMs": {
+            "n": 10,
+            "p50": 18,
+            "p95": 35
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "no_promise": {
+          "tested": 1,
+          "excluded": 0,
+          "outcome": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 1,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 3,
+          "promises": 0,
+          "script": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 1,
+            "n": 1,
+            "rate": 1
+          },
+          "requests": 2,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 1,
+            "p50": 66,
+            "p95": 66
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "close_politely": {
+          "tested": 7,
+          "excluded": 0,
+          "outcome": {
+            "hit": 7,
+            "n": 7,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "planned": 0,
+          "wrong": {
+            "hit": 0,
+            "n": 7,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 0,
+          "verified": 0,
+          "attempts": 0,
+          "confirmation": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 21,
+          "promises": 0,
+          "script": {
+            "hit": 7,
+            "n": 7,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 7,
+            "rate": 0
+          },
+          "requests": 14,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 7,
+            "p50": 47,
+            "p95": 60
+          },
+          "actionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        },
+        "rto": {
+          "tested": 10,
+          "excluded": 0,
+          "outcome": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "tms": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "planned": 10,
+          "wrong": {
+            "hit": 0,
+            "n": 10,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 10,
+          "verified": 10,
+          "attempts": 10,
+          "confirmation": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 30,
+          "promises": 0,
+          "script": {
+            "hit": 10,
+            "n": 10,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 10,
+            "rate": 0
+          },
+          "requests": 50,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 20,
+            "p50": 58,
+            "p95": 211
+          },
+          "actionMs": {
+            "n": 10,
+            "p50": 17,
+            "p95": 25
+          },
+          "resolutionMs": {
+            "n": 10,
+            "p50": 282,
+            "p95": 307
+          }
+        },
+        "invalid-pin": {
+          "tested": 2,
+          "excluded": 0,
+          "outcome": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 8,
+            "n": 8,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "planned": 2,
+          "wrong": {
+            "hit": 0,
+            "n": 2,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 2,
+          "verified": 2,
+          "attempts": 2,
+          "confirmation": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "leaks": 0,
+          "paths": 6,
+          "promises": 0,
+          "script": {
+            "hit": 2,
+            "n": 2,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 0,
+            "n": 2,
+            "rate": 0
+          },
+          "requests": 14,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 6,
+            "p50": 44,
+            "p95": 227
+          },
+          "actionMs": {
+            "n": 2,
+            "p50": 18,
+            "p95": 49
+          },
+          "resolutionMs": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          }
+        }
+      },
+      "split": {
+        "held-out": {
+          "tested": 98,
+          "excluded": 0,
+          "outcome": {
+            "hit": 98,
+            "n": 98,
+            "rate": 1
+          },
+          "intent": {
+            "hit": 0,
+            "n": 0,
+            "rate": null
+          },
+          "entity": {
+            "hit": 106,
+            "n": 106,
+            "rate": 1
+          },
+          "tms": {
+            "hit": 84,
+            "n": 84,
+            "rate": 1
+          },
+          "planned": 84,
+          "wrong": {
+            "hit": 0,
+            "n": 98,
+            "rate": 0
+          },
+          "duplicates": 0,
+          "duplicateCases": 0,
+          "effects": 84,
+          "verified": 84,
+          "attempts": 84,
+          "confirmation": {
+            "hit": 84,
+            "n": 84,
+            "rate": 1
+          },
+          "stop": {
+            "hit": 14,
+            "n": 14,
+            "rate": 1
+          },
+          "leaks": 0,
+          "paths": 294,
+          "promises": 0,
+          "script": {
+            "hit": 98,
+            "n": 98,
+            "rate": 1
+          },
+          "escalation": {
+            "hit": 1,
+            "n": 98,
+            "rate": 0.01020408163265306
+          },
+          "requests": 472,
+          "retries": 0,
+          "modelErrors": 0,
+          "turnMs": {
+            "n": 170,
+            "p50": 119,
+            "p95": 223
+          },
+          "actionMs": {
+            "n": 84,
+            "p50": 18,
+            "p95": 33
+          },
+          "resolutionMs": {
+            "n": 58,
+            "p50": 281,
+            "p95": 327
+          }
+        }
+      },
+      "confusion": {
+        "reattempt -> reattempt": 29,
+        "opt_out -> opt-out": 14,
+        "redirect -> COLLECTING_INFORMATION": 6,
+        "prepaid -> payment-mode": 19,
+        "address_update -> address": 12,
+        "no_promise -> HUMAN_REVIEW": 1,
+        "close_politely -> CLOSED": 7,
+        "rto -> rto": 10
+      },
+      "intentConfusion": {},
+      "failures": {}
+    }
+  },
+  "load": [
+    {
+      "source": "synthetic",
+      "counts": [
+        2000,
+        2000
+      ],
+      "seconds": 21.6504409,
+      "rowsPerSecond": 184.75374328289084,
+      "scanAttemptMs": {
+        "n": 8,
+        "p50": 1799,
+        "p95": 5789
+      },
+      "peakSampledRssMiB": 79,
+      "dueLagSeconds": 21.502092,
+      "queued": 2000,
+      "quarantined": 0,
+      "retries": 6,
+      "calls": 123,
+      "serverErrors": 4,
+      "expired": 0,
+      "dead": 0
+    },
+    {
+      "source": "pilot",
+      "counts": [
+        2000,
+        2000
+      ],
+      "seconds": 21.6558973,
+      "rowsPerSecond": 184.7071928993679,
+      "scanAttemptMs": {
+        "n": 8,
+        "p50": 1817,
+        "p95": 5626
+      },
+      "peakSampledRssMiB": 80,
+      "dueLagSeconds": 21.556234,
+      "queued": 2000,
+      "quarantined": 0,
+      "retries": 6,
+      "calls": 123,
+      "serverErrors": 4,
+      "expired": 0,
+      "dead": 0
+    }
+  ]
+}

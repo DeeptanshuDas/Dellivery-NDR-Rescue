@@ -28,8 +28,21 @@ export async function enqueue(
   dedupe = kind + ref,
 ) {
   await c.query(
-    'insert into "Job"(id,tenant,kind,ref,dedupe) values($1,$2,$3,$4,$5) on conflict do nothing',
-    [uuid(), t, kind, ref, dedupe],
+    'insert into "Job"(id,tenant,kind,ref,dedupe,priority) values($1,$2,$3,$4,$5,$6) on conflict do nothing',
+    [
+      uuid(),
+      t,
+      kind,
+      ref,
+      dedupe,
+      ["action", "reconcile", "outbox"].includes(kind)
+        ? 30
+        : kind === "hook"
+          ? 20
+          : kind === "enrich"
+            ? 0
+            : 10,
+    ],
   );
 }
 export async function recordTimelineEvent(
@@ -42,7 +55,7 @@ export async function recordTimelineEvent(
   occurred?: Date,
 ) {
   await c.query(
-    'insert into "TimelineEvent"(id,tenant,shipment,source,kind,ref,dedupe,occurred) values($1,$2,$3,$4,$5,$6,$7,coalesce($8,now())) on conflict do nothing',
+    'insert into "TimelineEvent"(id,tenant,shipment,source,kind,ref,dedupe,occurred,recorded) values($1,$2,$3,$4,$5,$6,$7,coalesce($8,clock_timestamp()),clock_timestamp()) on conflict do nothing',
     [uuid(), t, shipment, source, kind, ref, kind + ref, occurred],
   );
 }
@@ -54,16 +67,55 @@ export type Job = {
   owner: string;
   generation: number;
   attempts: number;
+  maximum: number;
+  failures: number;
+  signal?: AbortSignal;
 };
-// Expired RUNNING rows are recovered directly by the same atomic claim.
-export async function claimJob(db: Database, t: string, lease: number) {
+export async function recoverExpiredJobs(db: Database, t: string, limit = 32) {
+  return (
+    await db.query(
+      `with expired as (
+select id from "Job" where tenant=$1 and status='RUNNING' and expires<=clock_timestamp()
+order by expires,id limit $2 for update skip locked)
+update "Job" j set status='RETRY_WAIT',owner=null,expires=null,available=clock_timestamp(),error='LEASE_EXPIRED'
+from expired e where j.id=e.id`,
+      [t, limit],
+    )
+  ).rowCount;
+}
+
+export async function claimDueJobs(
+  db: Database,
+  t: string,
+  lease: number,
+  capacity: number,
+  action?: string,
+  kinds?: string[],
+) {
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 64)
+    throw Error("CAPACITY");
   return (
     await db.query<Job>(
-      `update "Job" set status='RUNNING',owner=$2,generation=generation+1,attempts=attempts+1,expires=clock_timestamp()+$3*interval '1 millisecond'
-where id=(select id from "Job" where tenant=$1 and ((status in ('READY','RETRY_WAIT') and available<=now()) or (status='RUNNING' and expires<=now())) order by case when kind='action' then 0 when kind='hook' then 1 when kind in ('open','closed') then 2 else 3 end,available,id limit 1 for update skip locked) returning *`,
-      [t, uuid(), lease],
+      `with due as (
+select id from "Job" where tenant=$1 and status in ('READY','RETRY_WAIT') and available<=statement_timestamp()
+and (kind not in ('hook','open','closed','enrich') or not exists(select 1 from "Tenant" where id=$1 and blocked is not null))
+and (case when $6::text[] is null then kind not in ('reminder','silence','outbox') else kind=any($6) end)
+and ($4::text is null or (kind in ('action','reconcile') and ref=$4))
+order by priority desc,available,id limit $5 for update skip locked)
+update "Job" j set status='RUNNING',owner=$2,generation=generation+1,attempts=attempts+1,
+expires=clock_timestamp()+$3*interval '1 millisecond' from due where j.id=due.id returning j.*`,
+      [t, uuid(), lease, action, capacity, kinds],
     )
-  ).rows.at(0);
+  ).rows;
+}
+export async function claimJob(
+  db: Database,
+  t: string,
+  lease: number,
+  action?: string,
+) {
+  await recoverExpiredJobs(db, t);
+  return (await claimDueJobs(db, t, lease, 1, action)).at(0);
 }
 const fence = `tenant=$1 and id=$2 and owner=$3 and generation=$4 and status='RUNNING' and expires>clock_timestamp()`;
 const args = (j: Job) => [j.tenant, j.id, j.owner, j.generation];
@@ -99,22 +151,34 @@ export async function completeJob(c: Tx, j: Job) {
   )
     throw Error("LEASE_LOST");
 }
-export async function failOrDeferJob(c: Tx, j: Job, error: string) {
-  await guard(c, j);
-  await c.query(
-    `update "Job" set status=$5,error=$6,expires=null,available=now()+$7*interval '1 second' where ${fence}`,
-    [
-      ...args(j),
-      j.attempts >= 5 ? "DEAD" : "RETRY_WAIT",
-      error,
-      2 ** Math.min(j.attempts, 8),
-    ],
+export async function scheduleRetry(
+  c: Tx,
+  j: Job,
+  error: string,
+  ms: number,
+  charge = true,
+) {
+  const result = await c.query(
+    `update "Job" set failures=failures+$8,status=case when failures+$8>=maximum then 'DEAD' else 'RETRY_WAIT' end,error=$5,owner=null,expires=null,available=clock_timestamp()+$6*interval '1 millisecond',priority=$7
+where ${fence} returning status`,
+    [...args(j), error, ms, j.kind === "reconcile" ? 30 : 10, charge ? 1 : 0],
   );
+  if (!result.rowCount) throw Error("LEASE_LOST");
+  return result.rows[0].status as string;
+}
+export function backoff(n: number) {
+  return Math.round(
+    (0.5 + Math.random() / 2) * Math.min(60000, 1000 * 2 ** Math.min(8, n)),
+  );
+}
+export async function failOrDeferJob(c: Tx, j: Job, error: string) {
+  return scheduleRetry(c, j, error, backoff(j.failures));
 }
 export async function replay(db: Database, t: string, id: string) {
   return db.query(
-    `update "Job" set attempts=0,status='READY',available=now() where tenant=$1 and id=$2 and status='DEAD' and kind in ('hook','enrich')`,
+    `update "Job" set failures=0,status='READY',available=now() where tenant=$1 and id=$2 and status='DEAD' and kind in ('hook','enrich')`,
     [t, id],
   );
 }
 export { limiter } from "./limit";
+export * from "./conversations";

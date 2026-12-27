@@ -147,6 +147,7 @@ test("serviceability outage and unsupported pin fail closed", async () => {
   f.faults = [500, 500, 500];
   await work();
   expect((await row()).status).toBe("PENDING");
+  f.faults = []; // Service recovers after the first durable deferral.
   f.serviceable = false;
   await work();
   expect((await row()).status).toBe("FAILED_PERMANENT");
