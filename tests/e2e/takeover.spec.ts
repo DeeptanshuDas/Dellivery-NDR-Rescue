@@ -42,7 +42,11 @@ test("concurrent claims, private note, human reply and explicit resume", async (
   await expect(c.locator(".HUMAN")).toHaveText(/I can help/);
   await expect(c.locator(".AGENT")).toHaveCount(1);
   await expect(c.locator("body")).not.toContainText("internally");
+  const resumed = p.waitForResponse(
+    (r) => r.url().endsWith("/resume") && r.request().method() === "POST",
+  );
   await p.getByText("Resume automation").click();
+  expect((await resumed).status()).toBe(200);
   await expect(c.getByText("Choose a slot")).toBeVisible();
   await expect(c.locator(".AGENT")).toHaveCount(1);
   expect((await effects(10)).rowCount).toBe(0);

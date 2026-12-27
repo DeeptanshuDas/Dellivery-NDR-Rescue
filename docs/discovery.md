@@ -12,7 +12,7 @@ Start with a durable case per tenant and NDR. Poll even when webhooks arrive. Va
 
 The desk lead's language and address turns describe Roman Hinglish, Hindi script, Tamil and frequent pincode mistakes. The profile confirms missing preferences. Let customers choose language. Collect house details, landmark, city and pincode explicitly and check serviceability. In the refusal and COD turns operations distinguishes an unfamiliar order from an insistent refusal. Clarify once, end abusive exchanges politely and escalate ambiguity. Never offer discounts, refunds or free shipping. The TMS sends a payment link according to operations. Confirm how settlement is reported separately. Scheduling must respect Indian dates and Sundays, with no delivery guarantee.
 
-Legal constraints override the reach goal. The STOP and silence turns require suppression and opt-out, or one reminder followed by handoff for silence. Resolve suppression scope across brands, identity verification, consent wording and reminder timing before outreach. Exclude customer details from AI logs. Ask finance whether the ten-rupee concern covers desk costs and whether the denominator is incremental rescues.
+Legal constraints override the reach goal. The STOP and silence turns require suppression and opt-out, or one reminder followed by handoff for silence. Resolve suppression scope across brands, identity verification, consent wording and reminder timing before outreach. Exclude customer details from AI logs. Operations wants an explanation if cost per rescued shipment exceeds ₹10. Ask finance whether that includes desk costs and whether the denominator is incremental rescues.
 
 ## Four-week scorecard
 

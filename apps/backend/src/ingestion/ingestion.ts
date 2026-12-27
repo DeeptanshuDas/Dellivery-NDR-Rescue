@@ -98,6 +98,11 @@ export class Pipeline {
         [uuid(), t, x.awb],
       )
     ).rows[0];
+    if (x.brand)
+      await c.query(
+        'update "Shipment" set brand=$3 where tenant=$1 and id=$2 and brand is distinct from $3',
+        [t, parcel.id, x.brand],
+      );
     const closed = status === "closed" || terminal(parcel.status);
     const id = uuid(),
       category = reasons.includes(x.reason_code) ? x.reason_code : "UNKNOWN";
@@ -137,6 +142,20 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
         id,
         new Date(x.attempted_at),
       );
+      const preferred = x.customer?.preferred_language;
+      if (
+        preferred &&
+        ["en", "hi", "ta", "hinglish", "ta-latin"].includes(preferred)
+      )
+        await recordTimelineEvent(
+          c,
+          t,
+          parcel.id,
+          "preference",
+          preferred,
+          id,
+          new Date(x.attempted_at),
+        );
       if (!closed) await enqueue(c, t, "enrich", id);
     } else if (row.status === "closed") {
       await c.query(

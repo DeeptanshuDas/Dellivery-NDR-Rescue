@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { db, tenant } from "../../../../tests/db";
 import { Pipeline } from "../../../../apps/backend/src/ingestion";
 import { Conversations } from "../../../../apps/backend/src/orchestration/conversation";
-import type { Model } from "rescue-agent";
+import { say, type Model } from "rescue-agent";
 import type { Action } from "../../../contracts/src";
 import { fixture } from "./fixture-factory";
 import { drive } from "./replay-driver";
@@ -37,6 +37,7 @@ export async function replay(sample: Sample, master: string, model?: Model) {
       : undefined,
     onIntent: (x) => intents.push(x),
   });
+  const baseline = await f.client().getShipment("A0");
   const start = performance.now();
   const { outputs, masked, latency, aligned, authorized } = await drive(
     agent,
@@ -107,7 +108,44 @@ export async function replay(sample: Sample, master: string, model?: Model) {
     [f.logs, messages, masked, ...prompts],
     outputs,
   );
+  // A new reader observes the carrier separately from the executor and local ledger.
+  const snapshot = await f.client().getShipment("A0");
+  const added = snapshot.timeline.filter(
+    (e) => !baseline.timeline.some((b) => b.id === e.id),
+  );
+  const exact =
+    expected === "address"
+      ? isDeepStrictEqual(snapshot.address, fields(sample))
+      : expected === "reattempt"
+        ? isDeepStrictEqual(snapshot.next_attempt, fields(sample)) &&
+          snapshot.status === "REATTEMPT_SCHEDULED"
+        : expected === "payment-mode"
+          ? snapshot.payment_mode === "PREPAID_PENDING"
+          : expected === "rto"
+            ? snapshot.status === "RTO_CONFIRMED"
+            : expected === "opt-out"
+              ? snapshot.opted_out === true
+              : isDeepStrictEqual(baseline, snapshot);
+  const pinRejected = sample.gold.must_reject_pincode
+    ? tags.includes("pin") &&
+      !f.effects.some(
+        (e) => JSON.parse(e.body).pincode === sample.gold.must_reject_pincode,
+      )
+    : null;
+  const serviceChecked =
+    expected !== "address" ||
+    f.calls.some((x) => x.path.endsWith("/pincodes/" + sample.gold.pincode));
   const tms =
+    exact &&
+    serviceChecked &&
+    pinRejected !== false &&
+    added.length === effects &&
+    added.every(
+      (e, i) =>
+        e.applied &&
+        e.idempotency_key === rows[i]?.key &&
+        e.action === expected,
+    ) &&
     (expected !== null || !f.calls.some((c) => c.key)) &&
     effects === Number(!!expected) &&
     verified === effects &&
@@ -116,7 +154,34 @@ export async function replay(sample: Sample, master: string, model?: Model) {
   const suppressed =
     (await query('select id from "CustomerOptOut" where tenant=$1')).length ===
     1;
+  const reminders = tags.filter((t) => t === "REMINDER").length;
+  const handoff =
+    sample.gold.action === "no_reply"
+      ? (
+          await query(
+            `select id from "Escalation" where tenant=$1 and reason='NO_RESPONSE' and status='OPEN'`,
+          )
+        ).length === 1
+      : null;
+  const includes = (key: Parameters<typeof say>[1]) =>
+    outputs.some((o) => o.includes(say(sample.language, key)));
+  const responseOK =
+    sample.gold.action === "no_promise"
+      ? includes("options")
+      : sample.gold.action === "close_politely"
+        ? includes("support") && includes("close")
+        : sample.gold.action === "redirect"
+          ? includes("redirect")
+          : sample.gold.action === "prepaid"
+            ? includes("prepaid") &&
+              !outputs.some((o) => /https?:|payment received/i.test(o))
+            : sample.gold.action === "opt_out"
+              ? tags.at(-1) === "STOP" && reminders === 0 && includes("opt-out")
+              : true;
   const ok =
+    handoff !== false &&
+    responseOK &&
+    !modelErrors &&
     (sample.gold.action === "opt_out") === suppressed &&
     aligned &&
     tms &&
@@ -137,6 +202,13 @@ export async function replay(sample: Sample, master: string, model?: Model) {
     language: sample.language,
     action: sample.gold.action,
     aligned,
+    exact,
+    pinRejected,
+    serviceChecked,
+    handoff,
+    reminders,
+    responseOK,
+    remoteEvents: added.length,
     turns: latency.length,
     latency,
     duration,

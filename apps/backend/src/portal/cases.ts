@@ -4,7 +4,7 @@ import type { Tx } from "database";
 import { watermark } from "./events";
 
 export const facts = `with facts as (
-select r.id,v.id conversation,r.shipment,'•••• '||right(s.awb,4) awb,s.brand,e.category reason,coalesce(v.language,'unknown') language,
+select r.id,v.id conversation,r.shipment,'•••• '||right(s.awb,4) awb,s.brand,e.category reason,coalesce(v.language,pref.kind,'unknown') language,
 case when r.status='CLOSED' then 'CLOSED' else coalesce(v.state,r.status) end status,
 coalesce(v.owner,'UNASSIGNED') owner,v.assignee actor,coalesce(v.fence,0) fence,
 coalesce(case when pl.status in ('VERIFIED','PARTIAL') then pl.status end,a.status,pl.status,'NONE') verification,
@@ -18,6 +18,7 @@ r.status in ('READY_FOR_CONVERSATION','RESOLVED') or v.id is not null or exists(
 resolution.finished,resolution.returned,resolution.scheduled,resolution.intervention
 from "RescueCase" r join "NDREvent" e on (e.tenant,e.id)=(r.tenant,r.event)
 join "Shipment" s on (s.tenant,s.id)=(r.tenant,r.shipment)
+left join "TimelineEvent" pref on pref.tenant=r.tenant and pref.shipment=r.shipment and pref.ref=e.id and pref.source='preference'
 left join "Conversation" v on (v.tenant,v.rescue)=(r.tenant,r.id)
 left join lateral (select recorded from "TimelineEvent" where tenant=r.tenant and shipment=r.shipment order by recorded desc limit 1) last on true
 left join lateral (select created,direction from "Message" where tenant=r.tenant and conversation=v.id order by sequence desc limit 1) m on true

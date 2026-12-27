@@ -62,7 +62,7 @@ function score(rows: Row[]) {
 }
 export function aggregate(rows: Row[], mode: string) {
   const overall = score(rows),
-    groups = (key: "reason" | "language" | "edge" | "split") =>
+    groups = (key: "action" | "reason" | "language" | "edge" | "split") =>
       Object.fromEntries(
         Object.entries(Object.groupBy(rows, (x) => x[key])).map(([k, v]) => [
           k,
@@ -94,6 +94,7 @@ export function aggregate(rows: Row[], mode: string) {
     macroReason: macro(reason),
     language,
     reason,
+    action: groups("action"),
     edge: groups("edge"),
     split: groups("split"),
     confusion: counts(

@@ -336,6 +336,10 @@ if ($pending.Count -gt 0) {
 
 Start with worker freshness, queue age and remaining carrier budget. Then compare the confirmed revision, dispatch and reconciliation events for the affected shipment. [Diagnostics](apps/backend/src/diagnostics.ts) reconstruct traces from committed events and track process-local counters for lease losses, model usage, authentication failures and SSE reconnects. Use the response's `X-Request-ID` to correlate HTTP logs. Keep tokens, AWBs and customer messages out of incident reports.
 
+## Pilot demonstration
+
+Use the [Windows walkthrough](docs/pilot-showcase.md) for an isolated import, strict benchmark, HTTP hooks and authenticated customer and operator sessions. The [pilot results](docs/pilot-evaluation-results.md) and [sandbox verification](docs/sandbox-verification.md) separate local fixture evidence from hosted activity.
+
 ## Testing and evaluation
 
 Run checks from the root with the [quick start](#quick-start) test environment. For browser tests, stop other services on ports 3000 and 3001 and build the web app first. Windows uses installed Chrome. On Linux, install Chromium with `node node_modules/@playwright/test/cli.js install --with-deps chromium`.

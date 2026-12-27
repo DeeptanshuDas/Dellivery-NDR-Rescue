@@ -45,6 +45,10 @@ const lines = {
     "Return to sender recorded.|वापसी दर्ज हो गई है।|Return darj ho gaya hai.|திருப்பி அனுப்பப் பதிவு செய்யப்பட்டது.|Return padhivu aayiduchu.",
   review:
     "This needs a manual review. I can’t confirm a change.|जाँच ज़रूरी है। बदलाव की पुष्टि नहीं कर सकता।|Manual review chahiye. Badlav confirm nahi hai.|சரிபார்ப்பு தேவை. மாற்றத்தை உறுதி செய்ய முடியவில்லை.|Review venum. Maatram confirm aagala.",
+  options:
+    "Support can help you request another delivery attempt or a return.|सहायता टीम से दोबारा डिलीवरी या वापसी के लिए कह सकते हैं।|Support se dobara delivery ya return ke liye keh sakte hain.|மீண்டும் விநியோகம் செய்யவோ திருப்பி அனுப்பவோ உதவிக் குழுவைக் கேட்கலாம்.|Support kitta delivery marubadi allathu return ketkalaam.",
+  support:
+    "For help, contact delivery support.|मदद के लिए डिलीवरी सहायता टीम से संपर्क करें।|Madad ke liye delivery support se baat karein.|உதவிக்கு விநியோகக் குழுவைத் தொடர்பு கொள்ளுங்கள்.|Udhavikku delivery support-ai thodarbu kollunga.",
   close:
     "I’ll end this chat here. Thank you.|बातचीत यहीं समाप्त करते हैं। धन्यवाद।|Chat yahin band karte hain. Dhanyavaad.|உரையாடலை முடிக்கிறேன். நன்றி.|Chat mudikkiren. Nandri.",
   redirect:

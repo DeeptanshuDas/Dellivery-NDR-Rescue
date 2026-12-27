@@ -139,6 +139,12 @@ export function Detail({ id }: { id: string }) {
     near = useRef(true),
     key = useRef(new Map<string, string>());
   const end = data?.messages.at(-1)?.sequence;
+  // A concurrent stream refresh can supersede the read following Send reply.
+  // Keep the sequence fence closed until this operator sees their committed reply.
+  const [awaitingReply, setAwaitingReply] = useState<string>();
+  const syncingReply =
+    !!awaitingReply &&
+    !data?.messages.some((m) => m.clientId === awaitingReply);
   useEffect(() => {
     const m = messages.current;
     if (m && near.current) m.scrollTop = m.scrollHeight;
@@ -151,6 +157,7 @@ export function Detail({ id }: { id: string }) {
   }, [secret]);
   useEffect(() => {
     reveal("");
+    setAwaitingReply(undefined);
     prepare(null);
     type("");
     write("");
@@ -174,7 +181,10 @@ export function Detail({ id }: { id: string }) {
         ...fields,
       });
       if (result.text) reveal(result.text);
-      if (op === "messages") type("");
+      if (op === "messages") {
+        type("");
+        setAwaitingReply(Reflect.get(fields, "clientMessageId"));
+      }
       if (op === "notes") write("");
       if (op === "resume") prepare(null);
       await refresh();
@@ -342,7 +352,7 @@ export function Detail({ id }: { id: string }) {
             {allowed && mine && (
               <>
                 <button
-                  disabled={busy || r.blocked || data.busy}
+                  disabled={busy || r.blocked || data.busy || syncingReply}
                   className="btn"
                   onClick={() => act("resume", { sequence: end })}
                 >
@@ -430,7 +440,9 @@ export function Detail({ id }: { id: string }) {
                         </small>
                         <button
                           className="primary"
-                          disabled={busy || end !== proposal.sequence}
+                          disabled={
+                            busy || syncingReply || end !== proposal.sequence
+                          }
                           onClick={() =>
                             act("resume", {
                               sequence: proposal.sequence,

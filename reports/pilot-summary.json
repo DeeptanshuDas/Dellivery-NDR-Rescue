@@ -1,0 +1,765 @@
+{
+  "source": {
+    "at": "2026-12-27T15:58:39.895Z",
+    "environment": "OFFLINE_PILOT",
+    "events": {
+      "sha256": "3840b37a3be173c8dad6357abd8bf5779dc3c582cdc2d758ef17c8c43bb7f450",
+      "rows": 2000,
+      "duplicates": 0,
+      "rejected": 0,
+      "uniqueAwbs": 2000,
+      "reason": {
+        "CUSTOMER_NOT_REACHABLE": 757,
+        "COD_NOT_READY": 245,
+        "CUSTOMER_REFUSED": 266,
+        "FUTURE_DELIVERY_REQUESTED": 270,
+        "ADDRESS_ISSUE": 462
+      },
+      "language": {
+        "unknown": 613,
+        "hi": 675,
+        "ta": 260,
+        "en": 452
+      },
+      "brand": {
+        "Wakefit": 198,
+        "Plum": 194,
+        "boAt": 201,
+        "Sugar Cosmetics": 200,
+        "Mamaearth": 164,
+        "Bewakoof": 196,
+        "Lenskart Lite": 201,
+        "Bombay Shaving Co": 215,
+        "Snitch": 199,
+        "The Souled Store": 232
+      },
+      "payment": {
+        "COD": 2000
+      }
+    },
+    "conversations": {
+      "sha256": "1680220df6d1a07415b27e99210f1864b486cbdde5d7f74f1b73819d89527a5e",
+      "rows": 300,
+      "turns": 499,
+      "reason": {
+        "ADDRESS_ISSUE": 70,
+        "CUSTOMER_NOT_REACHABLE": 101,
+        "CUSTOMER_REFUSED": 45,
+        "FUTURE_DELIVERY_REQUESTED": 47,
+        "COD_NOT_READY": 37
+      },
+      "language": {
+        "en": 94,
+        "hinglish": 88,
+        "hi": 69,
+        "ta": 49
+      },
+      "action": {
+        "address_update": 55,
+        "reattempt": 97,
+        "no_reply": 21,
+        "rto": 26,
+        "opt_out": 15,
+        "close_politely": 20,
+        "prepaid": 31,
+        "redirect": 18,
+        "no_promise": 17
+      },
+      "silent": 21,
+      "invalidPins": 11
+    },
+    "before": {
+      "cases": 0,
+      "normalized": 0,
+      "jobs": 0,
+      "actions": 0
+    },
+    "passes": [
+      {
+        "cases": 2000,
+        "normalized": 2000,
+        "jobs": 0,
+        "actions": 0
+      },
+      {
+        "cases": 2000,
+        "normalized": 2000,
+        "jobs": 0,
+        "actions": 0
+      }
+    ],
+    "filtersVerified": true
+  },
+  "benchmark": {
+    "mode": "strict deterministic",
+    "provider": "local",
+    "model": null,
+    "seed": 20261227,
+    "started": "2026-12-27T15:58:41.140Z",
+    "clock": "2026-12-21T00:00:00.000Z",
+    "digest": "46356adff774a97347df9c37b91303b96a9c77bc2cc87f978b541cb1bef01744",
+    "totals": {
+      "total": 300,
+      "executed": 300,
+      "scored": 300,
+      "passed": 300,
+      "failed": 0,
+      "excluded": 0,
+      "skipped": 0
+    },
+    "overall": {
+      "tested": 300,
+      "excluded": 0,
+      "outcome": {
+        "hit": 300,
+        "n": 300,
+        "rate": 1
+      },
+      "intent": {
+        "hit": 0,
+        "n": 0,
+        "rate": null
+      },
+      "entity": {
+        "hit": 414,
+        "n": 414,
+        "rate": 1
+      },
+      "tms": {
+        "hit": 224,
+        "n": 224,
+        "rate": 1
+      },
+      "planned": 224,
+      "wrong": {
+        "hit": 0,
+        "n": 300,
+        "rate": 0
+      },
+      "duplicates": 0,
+      "duplicateCases": 0,
+      "effects": 224,
+      "verified": 224,
+      "attempts": 224,
+      "confirmation": {
+        "hit": 224,
+        "n": 224,
+        "rate": 1
+      },
+      "stop": {
+        "hit": 15,
+        "n": 15,
+        "rate": 1
+      },
+      "leaks": 0,
+      "paths": 900,
+      "promises": 0,
+      "script": {
+        "hit": 300,
+        "n": 300,
+        "rate": 1
+      },
+      "escalation": {
+        "hit": 38,
+        "n": 300,
+        "rate": 0.12666666666666668
+      },
+      "requests": 1982,
+      "retries": 0,
+      "modelErrors": 0,
+      "turnMs": {
+        "n": 499,
+        "p50": 86,
+        "p95": 301
+      },
+      "actionMs": {
+        "n": 224,
+        "p50": 26,
+        "p95": 50
+      },
+      "resolutionMs": {
+        "n": 154,
+        "p50": 324,
+        "p95": 510
+      }
+    },
+    "byAction": {
+      "reattempt": {
+        "tested": 97,
+        "passed": 97,
+        "scored": 97,
+        "effects": 97,
+        "verified": 97,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "opt_out": {
+        "tested": 15,
+        "passed": 15,
+        "scored": 15,
+        "effects": 15,
+        "verified": 15,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "prepaid": {
+        "tested": 31,
+        "passed": 31,
+        "scored": 31,
+        "effects": 31,
+        "verified": 31,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "redirect": {
+        "tested": 18,
+        "passed": 18,
+        "scored": 18,
+        "effects": 0,
+        "verified": 0,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "close_politely": {
+        "tested": 20,
+        "passed": 20,
+        "scored": 20,
+        "effects": 0,
+        "verified": 0,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "address_update": {
+        "tested": 55,
+        "passed": 55,
+        "scored": 55,
+        "effects": 55,
+        "verified": 55,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "no_reply": {
+        "tested": 21,
+        "passed": 21,
+        "scored": 21,
+        "effects": 0,
+        "verified": 0,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "rto": {
+        "tested": 26,
+        "passed": 26,
+        "scored": 26,
+        "effects": 26,
+        "verified": 26,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "no_promise": {
+        "tested": 17,
+        "passed": 17,
+        "scored": 17,
+        "effects": 0,
+        "verified": 0,
+        "wrong": 0,
+        "duplicates": 0
+      }
+    },
+    "byLanguage": {
+      "en": {
+        "tested": 94,
+        "passed": 94,
+        "scored": 94,
+        "effects": 77,
+        "verified": 77,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "ta": {
+        "tested": 49,
+        "passed": 49,
+        "scored": 49,
+        "effects": 35,
+        "verified": 35,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "hinglish": {
+        "tested": 88,
+        "passed": 88,
+        "scored": 88,
+        "effects": 67,
+        "verified": 67,
+        "wrong": 0,
+        "duplicates": 0
+      },
+      "hi": {
+        "tested": 69,
+        "passed": 69,
+        "scored": 69,
+        "effects": 45,
+        "verified": 45,
+        "wrong": 0,
+        "duplicates": 0
+      }
+    },
+    "failures": {},
+    "pins": 11,
+    "reminders": 21,
+    "cost": {
+      "currency": "USD",
+      "provider": 0,
+      "channel": 0,
+      "allocatedInfrastructure": null,
+      "incrementalPerCase": 0,
+      "incrementalPerResolution": 0,
+      "fullyLoadedPerCase": null,
+      "perRescue": null,
+      "providerTokens": 0
+    }
+  },
+  "evidence": {
+    "offlinePortal": {
+      "at": "2026-12-27T16:10:57.291Z",
+      "queue": 2000,
+      "authenticated": true,
+      "filters": true,
+      "timeline": true
+    },
+    "browser": {
+      "at": "2026-12-27T16:11:04.621Z",
+      "cases": 2000,
+      "filters": [
+        "unknown language",
+        "brand",
+        "reason"
+      ],
+      "detail": true
+    },
+    "fixture": {
+      "at": "2026-12-27T16:10:42.489Z",
+      "environment": "FIXTURE_SHOWCASE",
+      "complete": true,
+      "results": [
+        {
+          "scenario": "English",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…EST0",
+          "date": "2026-12-28",
+          "slot": "morning",
+          "after": 1,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "UNKNOWN",
+            "VERIFIED"
+          ],
+          "ackLost": true,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Hinglish",
+          "lang": "hinglish",
+          "channel": "eval",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…EST1",
+          "date": "2026-12-28",
+          "slot": "evening",
+          "after": 1,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Hindi",
+          "lang": "hi",
+          "channel": "eval",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…EST2",
+          "date": "2026-12-28",
+          "slot": "morning",
+          "after": 1,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Tamil",
+          "lang": "ta",
+          "channel": "eval",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…EST3",
+          "date": "2026-12-28",
+          "slot": "morning",
+          "after": 1,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Address",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "address",
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…EST4",
+          "invalidPinRejected": true,
+          "after": 1,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "UNKNOWN",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Prepaid",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "payment-mode",
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…EST5",
+          "after": 1,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "UNKNOWN",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Return",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "rto",
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…EST6",
+          "after": 1,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "UNKNOWN",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "STOP",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "opt-out",
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…EST7",
+          "after": 1,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Takeover",
+          "lang": "en",
+          "channel": "web",
+          "kind": null,
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…EST8",
+          "after": 0,
+          "newEvents": 0,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": null,
+          "ackLost": false
+        },
+        {
+          "scenario": "Silence",
+          "lang": "en",
+          "channel": "web",
+          "kind": null,
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…EST9",
+          "reminders": 1,
+          "after": 0,
+          "newEvents": 0,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": null,
+          "ackLost": false
+        },
+        {
+          "scenario": "Web booking",
+          "lang": "en",
+          "channel": "web",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 0,
+          "awbSuffix": "…ST10",
+          "date": "2026-12-28",
+          "slot": "morning",
+          "after": 1,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false
+        }
+      ]
+    },
+    "restart": {
+      "posts": 1,
+      "effects": 1,
+      "status": "VERIFIED"
+    },
+    "setup": {
+      "at": "2026-12-27T16:35:46.880Z",
+      "status": "authenticated",
+      "pageSize": 50
+    },
+    "sync": {
+      "at": "2026-12-27T16:36:47.052Z",
+      "passes": [
+        {
+          "pages": 40,
+          "rows": 2000,
+          "cases": 2000,
+          "duplicates": 0
+        },
+        {
+          "pages": 40,
+          "rows": 2000,
+          "cases": 2000,
+          "duplicates": 2000
+        }
+      ],
+      "complete": true,
+      "pages": 0,
+      "rows": 0
+    },
+    "hosted": {
+      "at": "2026-12-27T16:42:00.024Z",
+      "environment": "SANDBOX_SHOWCASE",
+      "complete": false,
+      "results": [
+        {
+          "scenario": "English",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…0644",
+          "date": "2026-12-28",
+          "slot": "morning",
+          "checkedAt": "2026-12-27T16:37:49.277Z",
+          "after": 2,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "UNKNOWN",
+            "VERIFIED"
+          ],
+          "ackLost": true,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Hinglish",
+          "lang": "hinglish",
+          "channel": "eval",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…0934",
+          "date": "2026-12-28",
+          "slot": "evening",
+          "checkedAt": "2026-12-27T16:38:49.589Z",
+          "after": 2,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "UNKNOWN",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Hindi",
+          "lang": "hi",
+          "channel": "eval",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…1566",
+          "date": "2026-12-28",
+          "slot": "morning",
+          "checkedAt": "2026-12-27T16:39:49.953Z",
+          "after": 2,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Tamil",
+          "lang": "ta",
+          "channel": "eval",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…0872",
+          "date": "2026-12-28",
+          "slot": "morning",
+          "checkedAt": "2026-12-27T16:40:42.337Z",
+          "after": 2,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "UNKNOWN",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Address",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "address",
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…1540",
+          "invalidPinRejected": true,
+          "checkedAt": "2026-12-27T16:40:53.059Z",
+          "after": 2,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Prepaid",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "payment-mode",
+          "pass": false,
+          "before": 1,
+          "awbSuffix": "…1656",
+          "error": "UNVERIFIED"
+        }
+      ]
+    }
+  }
+}

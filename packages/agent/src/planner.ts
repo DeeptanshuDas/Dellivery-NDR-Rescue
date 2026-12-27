@@ -170,7 +170,14 @@ export async function plan(
   });
   if (k === "STOP") return execute([{ kind: "opt-out", body: {} }], "STOP");
   if (k === "ABUSE")
-    return { state: "CLOSED", memory: m, reason: k, reply: say(l, "close") };
+    return {
+      state: "CLOSED",
+      memory: m,
+      reason: k,
+      reply: say(l, "close") + " " + say(l, "support"),
+    };
+  if (k === "HUMAN" && /refund|discount|free delivery|छूट|தள்ளுபடி/i.test(s))
+    return { ...review(k), reply: say(l, "review") + " " + say(l, "options") };
   if (k === "HUMAN" || k === "DISPUTE" || x.confidence === "low")
     return review(k);
   if (k === "OFF_TOPIC") return m.misses ? review(k) : ask("redirect", true);

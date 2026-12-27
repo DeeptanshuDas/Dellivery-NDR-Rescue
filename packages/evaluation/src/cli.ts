@@ -99,7 +99,7 @@ async function main() {
   };
   const id = opts.resume ? z.uuid().parse(opts.resume) : crypto.randomUUID(),
     dir = root + "/" + id,
-    config = { ...cfg, version: 1, digest: hash(samples), total: cases.length };
+    config = { ...cfg, version: 2, digest: hash(samples), total: cases.length };
   let model: Model | undefined,
     calls = 0;
   if (cfg.mode === "model") {
@@ -112,7 +112,8 @@ async function main() {
       !key ||
       !name ||
       opts.resume ||
-      cfg.source !== "synthetic" ||
+      (cfg.source === "pilot" &&
+        process.env.ENABLE_MASKED_PILOT_MODEL !== "true") ||
       process.env.ENABLE_PAID_EVAL !== "true" ||
       cfg.concurrency !== 1 ||
       !opts.calls
@@ -138,6 +139,8 @@ async function main() {
     : {
         ...config,
         id,
+        provider: model ? process.env.EVAL_PROVIDER : "local",
+        model: model ? process.env.EVAL_MODEL_NAME : null,
         started: new Date().toISOString(),
         configHash: hash(config),
       };
@@ -189,6 +192,12 @@ async function main() {
       save(dir + "/summary.json", a);
       await Bun.write(dir + "/report.md", markdown(a, meta));
       save(root + "/last.json", id);
+      if (
+        cfg.mode === "deterministic" &&
+        cfg.source === "pilot" &&
+        cases.length === samples.length
+      )
+        save(root + "/pilot.json", id);
       console.log(dir, a.overall);
       if (
         rows.length !== cases.length ||

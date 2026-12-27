@@ -13,6 +13,7 @@ export const schema = z
     ]),
     language: languages,
     city: text,
+    brand: text.optional(),
     customer_turns: z.array(text).max(40),
     gold: z.object({
       action: z.enum([

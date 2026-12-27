@@ -5,6 +5,7 @@ export const event = z.object({
   ndr_id: token,
   awb: token,
   reason_code: token,
+  brand: z.string().trim().min(1).max(100).nullish(),
   customer: z.object({ preferred_language: z.string().nullish() }).optional(),
   status: z.enum(["open", "closed"]).optional(),
   attempted_at: z.iso.datetime({ offset: true }),

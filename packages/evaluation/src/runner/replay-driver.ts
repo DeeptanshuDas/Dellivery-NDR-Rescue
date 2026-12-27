@@ -20,7 +20,7 @@ export async function drive(agent: Conversations, s: Sample) {
       ).rows[0];
       if (current.state !== "AWAITING_CONFIRMATION") {
         aligned = false;
-        break;
+        // Replay even an out-of-context reply. Only the application decides whether it authorizes an action.
       }
     }
     if (intent === "CONFIRM" || intent === "STOP")

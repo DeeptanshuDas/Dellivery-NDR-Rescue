@@ -1,14 +1,16 @@
 import { schema } from "../annotations/schema";
 import { Fake } from "../../../../tests/fake";
 import type { Sample } from "../annotations/schema";
-export const clock = Date.parse("2026-12-24T00:00:00Z");
-export function fixture(s: Sample) {
+export const clock = Date.parse("2026-12-21T00:00:00Z");
+export function fixture(
+  s: Pick<Sample, "language" | "reason_code" | "city" | "brand">,
+) {
   const f = new Fake();
   f.time = clock;
   f.items[0].reason_code = s.reason_code;
   f.items[0].customer = { preferred_language: s.language };
   f.address = { city: s.city, line1: "1 Test", pincode: "110016" };
-  f.rejectPin = s.gold.must_reject_pincode ?? undefined;
+  f.items[0].brand = s.brand;
   return f;
 }
 export function synthetic() {
