@@ -3,9 +3,10 @@ import type { Database, Tx } from "database";
 import { identity, type Identity } from "contracts";
 import { getCookie, setCookie } from "hono/cookie";
 import type { Context } from "hono";
+import { webOrigin } from "../config";
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const random = () => randomBytes(32).toString("hex");
-export const origin = () => process.env.WEB_ORIGIN || "http://127.0.0.1:3000";
+export const origin = () => webOrigin() || "http://127.0.0.1:3000";
 export async function invite(
   db: Database,
   t: string,

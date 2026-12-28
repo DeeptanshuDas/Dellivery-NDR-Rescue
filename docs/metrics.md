@@ -7,6 +7,8 @@ The tenant comes from the server. Web cases and cases awaiting conversation appe
 | Measure | Definition |
 | --- | --- |
 | Contacted | Count one case with visible or accepted assistant outreach. Coverage divides that count by eligible cases. |
+| Address changes, opt-outs and escalations | Across filtered cases, count once per case with a verified address step, current OPTED_OUT status or any escalation, respectively. These measures can overlap. |
+| Cost per delivered rescue | Divide allocated channel, model, hosting and operating spend by distinct confirmed rescued shipments in the same cohort. Without spend coverage or a positive denominator the value is unavailable. |
 | Resolved | Count a case once when a fully verified plan has a verified reattempt, payment-mode change or RTO decision. Address-only work awaiting a schedule, partial plans, reminders, silence and opt-out alone do not qualify. Confirmed returns are a subset. |
 | Median resolution | Minutes from the earliest visible or accepted outreach to the latest qualifying verification. Exclude missing and negative durations. Use continuous p50 and p90 and show the sample size. |
 | Rescued | Divide distinct mature shipments delivered strictly after a verified recovery intervention by all mature shipments. A booking is not a delivery. |

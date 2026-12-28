@@ -8,6 +8,7 @@ $vars = @('DATABASE_URL','WEB_ORIGIN','PORTAL_API_ORIGIN','ENABLE_EVAL_HOOKS','E
 $saved = @{}
 foreach ($name in $vars) { $saved[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 try {
+    if ($LiveWrites -and (!$PublicUrl -or $CheckOnly)) { throw 'LiveWrites requires PublicUrl and cannot be combined with CheckOnly.' }
     if ($PublicUrl) {
         $arguments = @('run','demo:smoke',$PublicUrl)
         if ($LiveWrites) { $arguments += '--live' }

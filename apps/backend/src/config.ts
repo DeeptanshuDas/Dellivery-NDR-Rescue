@@ -69,8 +69,18 @@ const schema = z
         .size === 4,
   );
 export type Config = z.infer<typeof schema>;
+// Only trust explicit configuration and Vercel metadata, never incoming Host headers.
+export function webOrigin(env = process.env) {
+  if (env.WEB_ORIGIN) return env.WEB_ORIGIN;
+  if (!env.VERCEL || env.VERCEL_ENV === "development") return undefined;
+  const host =
+    env.VERCEL_ENV === "production"
+      ? env.VERCEL_PROJECT_PRODUCTION_URL
+      : env.VERCEL_URL;
+  if (host && /^[a-z0-9.-]+$/i.test(host)) return "https://" + host;
+}
 export function config(env = process.env) {
-  const r = schema.safeParse(env);
+  const r = schema.safeParse({ ...env, WEB_ORIGIN: webOrigin(env) });
   if (!r.success)
     throw Error(
       "Invalid environment configuration: " +
@@ -82,7 +92,11 @@ export function config(env = process.env) {
           )
           .join(", "),
     );
-  if (env.VERCEL && !r.data.WEB_ORIGIN?.startsWith("https://"))
+  if (
+    env.VERCEL &&
+    env.VERCEL_ENV !== "development" &&
+    !r.data.WEB_ORIGIN?.startsWith("https://")
+  )
     throw Error("Invalid environment configuration: WEB_ORIGIN must be HTTPS");
   return r.data;
 }

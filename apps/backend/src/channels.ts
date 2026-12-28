@@ -24,7 +24,7 @@ export class Channels {
     this.web = new Conversations(web, master, settings);
     this.vault = new Vault(master);
   }
-  private fingerprint(key: string) {
+  evaluationTenant(key: string) {
     const h = this.vault.digest("eval:" + key);
     return [
       h.slice(0, 8),
@@ -35,7 +35,7 @@ export class Channels {
     ].join("-");
   }
   private engine(key: string) {
-    const t = this.fingerprint(key);
+    const t = this.evaluationTenant(key);
     const client = new Client({
       ...this.transport,
       master: this.master,
@@ -77,7 +77,7 @@ export class Channels {
       return this.web;
     }
     const key = this.vault.open<string>(row.id, row.credential);
-    if (row.id !== this.fingerprint(key)) throw Error("SCOPE");
+    if (row.id !== this.evaluationTenant(key)) throw Error("SCOPE");
     return this.engine(key);
   }
   async recover(limit = 20) {

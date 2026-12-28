@@ -49,7 +49,7 @@ jobs:
       - run: bun run build
       - run: bun run --cwd apps/web check-types
       - run: bun run --cwd apps/web lint
-      - run: bun run build:web
+      - run: bun run test:production
       - run: node node_modules/@playwright/test/cli.js install --with-deps chromium
       - run: bun run test:e2e
       - run: bun run security:scan

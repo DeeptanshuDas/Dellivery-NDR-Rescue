@@ -1,0 +1,38 @@
+{
+  "started": "2026-12-28T14:18:50.860Z",
+  "origin": "https://dellivery-ndr-rescue-sandy-one.vercel.app",
+  "commit": "a983bec",
+  "method": "Vercel connector GET",
+  "checks": {
+    "frontend": {
+      "path": "/",
+      "status": 200,
+      "result": "PASS"
+    },
+    "liveness": {
+      "path": "/health/live",
+      "status": 500,
+      "result": "FAIL",
+      "failure": "FUNCTION_INVOCATION_FAILED"
+    },
+    "readiness": {
+      "path": "/health/ready",
+      "status": 500,
+      "result": "FAIL",
+      "failure": "FUNCTION_INVOCATION_FAILED"
+    },
+    "portal": {
+      "path": "/api/portal/status",
+      "status": 500,
+      "result": "FAIL",
+      "failure": "FUNCTION_INVOCATION_FAILED"
+    },
+    "unauthenticatedQueue": {
+      "path": "/api/ndr",
+      "status": 500,
+      "result": "FAIL",
+      "failure": "FUNCTION_INVOCATION_FAILED"
+    }
+  },
+  "mutations": "SKIPPED"
+}

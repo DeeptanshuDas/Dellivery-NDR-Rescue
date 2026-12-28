@@ -1,12 +1,16 @@
 # Delivery Rescue
 
+**Live release blocked · 28 December 2026.** The [existing Vercel homepage](https://dellivery-ndr-rescue-sandy-one.vercel.app) responds, but its backend failed startup. The corrected local build passed both service builds and 116 tests. The [release decision](docs/production-readiness.md) separates the deployed failures, pilot replay and saved sandbox evidence.
+
+Start with the [five-minute demo](docs/demo-walkthrough.md), [deployment guide](docs/vercel-deployment.md), [environment inventory](docs/environment-variables.md), [audit](docs/deployment-audit.md), [coverage matrix](docs/requirement-traceability.md) and [known limitations](docs/known-limitations.md).
+
 Delivery Rescue helps a courier's operations team resolve failed deliveries. It imports **non-delivery reports (NDRs)**, asks the customer what should change in a multilingual web chat, and verifies the authorized change against the carrier's **transport management system (TMS)**. Operators can take over a case, inspect its history and track whether the shipment eventually arrives.
 
 A customer can ask for "kal subah", review the exact date and morning slot, then confirm with "haan". If the carrier books the slot but loses the response, the system reads the shipment again before it tells the customer the booking succeeded. **A verified booking and a delivered rescue are separate outcomes.**
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [Rescue workflow](#rescue-workflow) · [Sandbox setup](#sandbox-setup) · [API reference](#api-reference) · [Testing and evaluation](#testing-and-evaluation) · [Troubleshooting](#troubleshooting)
 
-**Current scope** — The web chat, operations console, PostgreSQL worker and offline evaluation harness are implemented. The chat uses a WhatsApp-style interface with local web delivery. Live WhatsApp, outbound voice and per-brand policy configuration are outside the current implementation. See [release readiness](docs/release-readiness.md) for outstanding external checks.
+The WhatsApp-style web chat and operations console use a PostgreSQL worker. Live WhatsApp delivery, outbound voice and per-brand policy configuration are outside the current implementation.
 
 ## Quick start
 
@@ -291,7 +295,7 @@ Use the repository root as the project root. [vercel.json](vercel.json) selects 
 | Other `/api` paths, `/health/live` and `/health/ready` | The `backend` Hono function applies its existing authorization and health checks. |
 | Remaining paths | `web` serves the portal pages and assets. There is no docs service or public documentation route. |
 
-1. Use Node.js 24 and the pinned Bun version. Install workspaces with `bun install --frozen-lockfile` and apply the [migrations and backfill](#start-services) separately to the intended environment. Builds never run migrations.
+1. CI uses Node.js 24 and the connected project uses Node.js 26. Install workspaces with `bun install --frozen-lockfile` and apply the [migrations and backfill](#start-services) separately to the intended environment. Builds never run migrations. The Node Hono entry is built as `apps/backend/dist/index.js`. Keep the Bun worker separate.
 2. Configure `DATABASE_URL`, `TENANT_ID`, `MASTER_KEY`, `OPS_TOKEN`, `WEBHOOK_TOKEN`, `TMS_API_KEY` and the exact public HTTPS `WEB_ORIGIN` without a trailing slash. Match the origin to each environment. Keep `ENABLE_EVAL_HOOKS=false` outside isolated evaluation. See [sandbox setup](#sandbox-setup) for key requirements.
 3. Let Vercel inject `BACKEND_URL` into `web`. Leave it out of project settings and local files. `PORTAL_API_ORIGIN` is only for running Next.js separately. Leave `PORT` unset when running all services together.
 4. Run `bun run worker` separately on a supervised host with the same tenant, credentials and database. This process polls the carrier and executes queued actions. Keep `WORKER_ENABLED=true` for readiness to require a fresh heartbeat. For isolated HTTP checks without a worker, set it to `false`.
@@ -338,6 +342,14 @@ Start with worker freshness, queue age and remaining carrier budget. Then compar
 
 ## Pilot demonstration
 
+The public homepage separates measured replay and hosted evidence. The last hosted matrix recorded five verified changes, one inconclusive prepaid case and five skipped scenarios. A fresh authenticated TMS check was blocked by DNS. To open customer chat on a dedicated sandbox, enable `DEMO_CHAT_ENABLED=true`, issue an operator invitation and choose a current case in `/ops`. Use the case's Timeline and Actions tabs to inspect confirmation and verification.
+
+After `bun run db:deploy`, run `bun run demo:init --pilot-only` from a trusted machine with the private files. Set `ENABLE_LIVE_SANDBOX_TESTS=true` temporarily for `bun run demo:sync` or the combined `bun run demo:init`. No historical AWBs are sent by the pilot importer. See the [full setup and smoke instructions](docs/vercel-deployment.md).
+
+### Evaluation JSON contracts
+
+With `ENABLE_EVAL_HOOKS=true`, POST `/api/eval/conversations` accepts `{"awb":"SANDBOX_AWB","tms_api_key":"EVALUATOR_KEY"}` and returns `{"conversation_id":"UUID","messages":[{"text":"…"}]}`. POST `/api/eval/conversations/{id}/messages` accepts `{"text":"Customer message"}` and returns `{"messages":[{"text":"…"}]}`. The supplied key determines the evaluator tenant. Keep the returned conversation ID private. Use a stable Idempotency-Key for retries of a turn. A timeout requires reconciliation.
+
 Use the [Windows walkthrough](docs/pilot-showcase.md) for an isolated import, strict benchmark, HTTP hooks and authenticated customer and operator sessions. The [pilot results](docs/pilot-evaluation-results.md) and [sandbox verification](docs/sandbox-verification.md) separate local fixture evidence from hosted activity.
 
 ## Testing and evaluation
@@ -348,7 +360,9 @@ Run checks from the root with the [quick start](#quick-start) test environment. 
 | --- | --- |
 | `bun run lint` and `bun run typecheck` | Backend and shared TypeScript checks |
 | `bun run --cwd apps/web lint` and `bun run --cwd apps/web check-types` | Frontend lint and type checks |
-| `bun run build` and `bun run build:web` | Backend and frontend builds, respectively |
+| `bun run build` and `bun run build:web` | Generate the contract and build both services, or build Next.js alone |
+| `bun run test:production` | Import the built HTTP handler twice under Node with a migrated loopback test database |
+| `bun run demo:smoke $env:WEB_ORIGIN` | Check the public homepage, health and portal without issuing mutations |
 | `bun run test` | Unit tests for parsing, policy, calendar, carrier evidence and more |
 | `bun run test:upgrade` | Migration and preservation of legacy data. Requires its own empty loopback `*_test` database. |
 | `bun run test:integration` and `bun run test:faults` | Database, HTTP, isolation, consent, throttling and provider failures |

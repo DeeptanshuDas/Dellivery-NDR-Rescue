@@ -2,24 +2,27 @@
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
   "tasks": {
+    "web#build": {
+      "dependsOn": ["^build"],
+      "env": ["PORTAL_API_ORIGIN", "NODE_ENV"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/reports/pilot-summary.json",
+        "$TURBO_ROOT$/docs/evaluation-results.json",
+        "$TURBO_ROOT$/packages/contracts/src/**"
+      ],
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
+    },
     "build": {
       "env": ["PORTAL_API_ORIGIN", "NODE_ENV"],
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "dist/**"
-      ]
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
     },
     "lint": {
-      "dependsOn": [
-        "^lint"
-      ]
+      "dependsOn": ["^lint"]
     },
     "check-types": {
-      "dependsOn": [
-        "^check-types"
-      ]
+      "dependsOn": ["^check-types"]
     },
     "dev": {
       "env": ["PORTAL_API_ORIGIN"],

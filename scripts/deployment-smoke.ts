@@ -91,17 +91,26 @@ async function main() {
   );
   pass();
   begin("liveness");
-  verify((await json("/health/live")).live === true);
-  pass();
-  begin("readiness");
-  verify((await json("/health/ready")).ready === true);
-  pass();
-  begin("portal");
-  verify((await json("/api/portal/status")).database === "connected");
-  pass();
+  for (const [key, path, field, value] of [
+    ["liveness", "/health/live", "live", true],
+    ["readiness", "/health/ready", "ready", true],
+    ["portal", "/api/portal/status", "database", "connected"],
+  ] as const) {
+    begin(key);
+    try {
+      verify((await json(path))[field] === value);
+      pass();
+    } catch (error) {
+      checks[key] = error instanceof TypeError ? "BLOCKED" : "FAIL";
+      process.exitCode = 1;
+    }
+  }
+  if (process.exitCode) return;
   if (!args.includes("--live")) return;
+  begin("liveConfiguration");
   if (process.env.ENABLE_LIVE_SANDBOX_TESTS !== "true") throw Error("DISABLED");
-  const { db, p, env } = createRuntime();
+  const { db, p, env, channels } = createRuntime();
+  pass();
   try {
     const auth = { Authorization: "Bearer " + env.OPS_TOKEN };
     begin("sync");
@@ -178,8 +187,8 @@ async function main() {
       while (candidates.length) {
         const awb = candidates.shift()!;
         const used = await db.query(
-          `select 1 from "Shipment" s join "RescueCase" r on (r.tenant,r.shipment)=(s.tenant,s.id) join "Conversation" v on (v.tenant,v.rescue)=(r.tenant,r.id) where s.awb=$1 limit 1`,
-          [awb],
+          `select 1 from "Shipment" s join "RescueCase" r on (r.tenant,r.shipment)=(s.tenant,s.id) join "Conversation" v on (v.tenant,v.rescue)=(r.tenant,r.id) where s.awb=$1 and s.tenant in ($2,$3) limit 1`,
+          [awb, p.tenant, channels.evaluationTenant(env.TMS_API_KEY)],
         );
         if (used.rowCount) continue;
         const item = await p.client.getShipment(awb);
