@@ -120,7 +120,10 @@ export async function understand(
     evidence: "CURRENT",
     confidence: "high",
   };
-  if (!o.model || ["STOP", "ABUSE", "HUMAN", "CONFIRM"].includes(intents[0]))
+  if (
+    !o.model ||
+    ["STOP", "ABUSE", "HUMAN", "CONFIRM"].includes(intents[0] ?? "UNCLEAR")
+  )
     return local;
   const prompt = JSON.stringify({
     current: safe,

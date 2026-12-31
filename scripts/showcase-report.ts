@@ -167,10 +167,16 @@ const benchmark = {
   reminders,
   cost: a.cost,
 };
-const setup = optional("setup"),
-  sync = optional("sync"),
+// Keep dated, sanitized live evidence when generating a new local fixture report.
+// Only a newer hosted attempt can replace it. Never mix scans from different runs.
+const snapshot = "reports/live-sandbox-20261229T061658Z.json";
+const saved = existsSync(snapshot) ? json(snapshot) : null;
+const current = optional("setup");
+const useSaved = saved && (!current || saved.setup.at > current.at);
+const setup = useSaved ? saved.setup : current,
+  sync = useSaved ? saved.sync : optional("sync"),
   fixture = optional("fixture"),
-  hosted = optional("hosted");
+  hosted = useSaved ? saved.hosted : optional("hosted");
 function matrix(run: typeof fixture) {
   if (!run) return null;
   return {
@@ -232,7 +238,7 @@ const evidence = {
         rows: sync.rows,
       }
     : null,
-  hosted: matrix(hosted),
+  hosted: useSaved ? saved.hosted : matrix(hosted),
 };
 mkdirSync("reports", { recursive: true });
 save("reports/pilot-summary.json", { source, benchmark, evidence });
@@ -379,6 +385,13 @@ writeFileSync(
   [
     "# TMS verification",
     "## Hosted sandbox",
+    ...(useSaved
+      ? [
+          "The [29 December evidence](../" +
+            snapshot +
+            ") comes from an isolated Vercel Sandbox using the live TMS. The first address attempt was throttled with zero dispatches and zero new events. The job was cancelled. The continuation used a fresh shipment and retained all four verified bookings.",
+        ]
+      : []),
     setup
       ? setup.at + " · " + setup.status + " " + (setup.error ?? "") + "."
       : "Setup was not run.",

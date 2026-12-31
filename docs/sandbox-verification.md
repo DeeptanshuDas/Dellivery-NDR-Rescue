@@ -1,6 +1,43 @@
 # TMS verification
 
-## Hosted sandbox
+## Deployed evaluator on 31 December 2026
+
+[Production evidence](../reports/vercel-smoke-20261230T185525Z.json) covers four bookings through the public evaluator endpoints. Each used the approved dedicated key. The test runner checked current eligibility, excluded pilot and reserved shipments, verified the exact proposed date and slot, and read the carrier ledger independently before and after replay.
+
+| Language | Masked shipment | Date | Slot | Initial events | After booking | After replay |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| English | …0018 | 2027-01-01 | morning | 1 | 2 | 2 |
+| Hindi | …0035 | 2027-01-01 | morning | 1 | 2 | 2 |
+| Hinglish | …0019 | 2027-01-01 | evening | 1 | 2 | 2 |
+| Tamil | …0007 | 2027-01-01 | morning | 1 | 2 | 2 |
+
+The first English attempt on …0014 ended before confirmation. The carrier showed one existing event and no next attempt. That shipment stayed reserved. The successful English check used …0018. Hinglish and Tamil each had one independently verified new event when the runner lacked the first confirmation response. Reusing the original key recovered the response. The subsequent replay preserved the same event ID and delivery slot.
+
+## Live sandbox on 29 December 2026
+
+[Sanitized per-case evidence](../reports/live-sandbox-20261229T061658Z.json) · [Hosted service smoke test](../reports/vercel-smoke-20261229T063743Z.json)
+
+The test runner ran inside a temporary Vercel Sandbox. It used an isolated PostgreSQL database, local language rules and the dedicated live carrier API. It excluded pilot shipments and previous reservations. Two scans each read 1,996 open events across 40 pages. The second scan matched all 1,996 without creating another case. The table describes the isolated evaluation. The production portal has a separate queue.
+
+| Scenario | Channel | Masked shipment | Events before | Events after | Verified |
+| --- | --- | --- | ---: | ---: | --- |
+| English | eval | …1442 | 1 | 2 | Yes |
+| Hinglish | eval | …1303 | 1 | 2 | Yes |
+| Hindi | eval | …0024 | 1 | 2 | Yes |
+| Tamil | eval | …1481 | 1 | 2 | Yes |
+| Address | eval | …0127 | 1 | 2 | Yes |
+| Prepaid | eval | …0696 | 1 | 2 | Yes |
+| Return | eval | …1901 | 1 | 2 | Yes |
+| STOP | eval | …0664 | 1 | 2 | Yes |
+| Takeover | web | …1105 | 1 | 1 | Yes |
+| Silence | web | …1609 | 1 | 1 | Yes |
+| Web booking | web | …1924 | 1 | 2 | Yes |
+
+Nine actions required one dispatch each. English lost its acknowledgement and recovered from UNKNOWN to VERIFIED with one new carrier event. The invalid pincode left the shipment unchanged. The successful address change used a fresh shipment after an earlier attempt on …0829 hit a rate limit before dispatch. That earlier check saw no new event, and its pending job was cancelled. The four successful language cases were retained across this interruption.
+
+Prepaid reached payment pending. STOP recorded one opt-out. Human takeover left the carrier unchanged. Silence produced one reminder and operator review using shortened timers. Neither a payment settlement nor a delivered parcel was measured.
+
+## Earlier hosted sandbox on 27 December 2026
 
 2026-12-27T16:35:46.880Z · authenticated .
 

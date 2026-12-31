@@ -19,7 +19,9 @@ import { runMatrix, portalLogin } from "./showcase-matrix";
 import { Fake } from "../tests/fake";
 import { events } from "../packages/evaluation/src/dataset/loader";
 
-const root = "data/reports/showcase/";
+const archive = "data/reports/showcase/";
+const runId = process.env.SHOWCASE_RUN_ID;
+const root = runId ? archive + "runs/" + z.uuid().parse(runId) + "/" : archive;
 mkdirSync(root, { recursive: true });
 const mode = process.argv[2],
   offline = mode === "offline",
@@ -72,6 +74,16 @@ function projectKey() {
   return key.data;
 }
 async function setup() {
+  if (runId) {
+    check(dedicated, "EXISTING_SANDBOX_REQUIRED");
+    const previous = binding.parse(
+      JSON.parse(readFileSync(archive + "dedicated.json", "utf8")),
+    );
+    check(
+      new Vault(previous.master).digest(projectKey()) === previous.fingerprint,
+      "TENANT_KEY_CHANGED",
+    );
+  }
   if (has("dedicated") || dedicated) {
     check(!has("credential") && !has("provision"), "TENANT_CONFLICT");
     const key = projectKey();
@@ -341,6 +353,20 @@ async function main() {
       await db.tx((c) => p.ingestNdrEvent(c, f.items[0], "open"));
       return awb;
     }
+    // Leave room for preflight, dispatch and independent readback in the
+    // carrier's rolling 30-request window. The client still gates every call.
+    const fp = new Bun.CryptoHasher("sha256", master).update(key).digest("hex");
+    for (;;) {
+      const { rows } = await db.query(
+        `select count(*)::int used from "RateLimitReservation" r
+           cross join lateral jsonb_array_elements_text(r.slots::jsonb) s
+           where r.id=$1 and s.value::numeric > extract(epoch from clock_timestamp())*1000-60000`,
+        [fp],
+      );
+      if (rows[0].used <= 10) break;
+      check(Date.now() < deadline, "BUDGET");
+      await Bun.sleep(2000);
+    }
     const found = (
       await db.query(
         `select s.awb from "Shipment" s join "NDREvent" e on (s.tenant,s.id)=(e.tenant,e.shipment)
@@ -355,12 +381,12 @@ async function main() {
       if (raw.has(awb) || selected.has(awb)) continue;
       const name =
         "reserved-" + new Bun.CryptoHasher("sha256").update(awb).digest("hex");
-      if (has(name)) continue;
-      writeFileSync(
-        root + name + ".json",
-        JSON.stringify({ at: now(), reason, lang }),
-        { flag: "wx" },
-      );
+      // All runs share reservations, including interrupted or inconclusive attempts.
+      const reservation = archive + name + ".json";
+      if (existsSync(reservation)) continue;
+      writeFileSync(reservation, JSON.stringify({ at: now(), reason, lang }), {
+        flag: "wx",
+      });
       selected.add(awb);
       return String(awb);
     }

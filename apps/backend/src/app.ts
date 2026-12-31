@@ -1,5 +1,7 @@
 import { runtime } from "./diagnostics";
+import { demoProof } from "./demo-origin";
 import { portal } from "./portal/routes";
+import { invite, origin } from "./portal/session";
 import { operatorRoutes } from "./routes/workflows";
 import { evalRoutes, webRoutes } from "./routes/conversations";
 import type { Channels } from "./channels";
@@ -25,7 +27,9 @@ export function app(
   service?: {
     p: Pipeline;
     demo?: boolean;
+    simulatedCarrier?: boolean;
     worker?: boolean;
+    tick?: (chatOnly: boolean) => Promise<boolean>;
     provider?: "local" | "openai" | "openrouter";
     requests?: import("./metrics").Requests;
     channels?: Channels;
@@ -84,6 +88,7 @@ export function app(
     const row = (
       await db.query(
         `select blocked is not null blocked,heartbeat>now()-interval '120 seconds' fresh,
+    (select max(total) from "SyncRun" where tenant=$1 and filter='open' and finished is null) pending,
     (select max(finished) from "SyncRun" where tenant=$1 and filter='open' and status='SUCCEEDED') synced
     from "Tenant" where id=$1`,
         [t],
@@ -95,14 +100,25 @@ export function app(
       worker: !service.worker ? "manual" : row.fresh ? "active" : "stale",
       carrier: row.blocked
         ? "blocked"
-        : row.synced
-          ? "last sync succeeded"
-          : "unverified",
+        : service.simulatedCarrier
+          ? "simulated"
+          : row.pending != null && row.pending > 0
+            ? "partial sync (" + row.pending + " records read)"
+            : row.synced
+              ? "last sync succeeded"
+              : "unverified",
       lastSync: row.synced,
       provider: service.provider ?? "local",
     });
   });
   if (service.channels) portal(api, service.channels, service.demo);
+  if (service.demo) {
+    api.get("/api/demo/origin", (c) => {
+      const nonce = c.req.query("nonce");
+      if (!nonce || !/^[a-f0-9]{64}$/.test(nonce)) return fail(c, 400);
+      return c.json({ proof: demoProof(ops, origin(), nonce) });
+    });
+  }
   let hits: number[] = [];
   api.post("/api/webhooks/tms/:opaqueToken", async (c) => {
     if (!match(c.req.param("opaqueToken"), hook)) return fail(c, 401);
@@ -119,6 +135,20 @@ export function app(
     await next();
   });
   operatorRoutes(api, p, service.requests);
+  // These POSTs sit behind the existing operations bearer check. The browser
+  // receives only a short-lived, one-use grant and never the operations token.
+  if (service.demo) {
+    api.post("/api/demo/operator", async (c) => {
+      const url = await invite(db, t, "Facilitator", "operator", null, 2);
+      return c.json({ path: url.slice(origin().length) });
+    });
+    api.post("/api/demo/tick", async (c) => {
+      if (!service.worker || !service.tick) return fail(c, 404);
+      return c.json({
+        worked: await service.tick(c.req.query("chat") === "1"),
+      });
+    });
+  }
   if (service.channels) webRoutes(api, service.channels);
   api.post("/api/ndr/sync", async (c) =>
     c.json({ id: await p.syncOpenNdrs() }, 202),

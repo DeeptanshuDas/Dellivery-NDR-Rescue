@@ -1,0 +1,285 @@
+.walk {
+  max-width: 1050px;
+  margin: auto;
+  padding: 22px 24px 40px;
+  color: #183839;
+  line-height: 1.5;
+  font-size: 15px;
+}
+.walk * {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.walk :is(button, input, select) {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: white;
+  border: 1px solid #c9d9d6;
+  border-radius: 10px;
+  padding: 9px 13px;
+  min-width: 0;
+}
+.walk
+  :is(
+    nav,
+    header,
+    a,
+    button,
+    .walk-controls,
+    .walk-links,
+    form,
+    .walk-choices
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.walk :is(nav, .walk-links) {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.walk a {
+  color: #00675d;
+  font-weight: 600;
+  text-decoration: none;
+}
+.walk a:hover {
+  text-decoration: underline;
+}
+.walk button {
+  font-size: 14px;
+  font-weight: 600;
+  justify-content: center;
+}
+.walk button:hover {
+  background: #e2f5f0;
+}
+.walk :is(h1, h2, h3, p, ol) {
+  margin: 0;
+  padding: 0;
+}
+.walk nav a {
+  font-size: 18px;
+  font-weight: 700;
+}
+.walk-intro {
+  margin: 32px 0 20px;
+}
+.walk small {
+  color: #007366;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  font-size: 11px;
+}
+.walk h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 5px 0 10px;
+  font-weight: 700;
+}
+.walk p {
+  color: #52676b;
+}
+.walk-controls {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.walk label {
+  font-size: 13px;
+  color: #486463;
+  font-weight: 600;
+  flex: 1;
+  min-width: 155px;
+}
+.walk select {
+  display: block;
+  margin-top: 5px;
+  color: #173637;
+  font-size: 15px;
+  width: 100%;
+}
+.walk-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.walk section {
+  background: white;
+  overflow: hidden;
+  border: 1px solid #d5e4e2;
+  border-radius: 18px;
+  box-shadow: 0 5px 18px #1f4f4908;
+}
+.walk header {
+  padding: 16px 20px;
+  background: #163d40;
+  color: white;
+}
+.walk section:first-child header {
+  background: #00685f;
+}
+.walk h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.walk header span {
+  margin-left: auto;
+  font-size: 13px;
+}
+.walk-history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: #f6f3ec;
+  height: clamp(245px, 36vh, 420px);
+  overflow-y: auto;
+}
+.walk-bubble {
+  max-width: 86%;
+  background: white;
+  box-shadow: 0 2px 3px #19404712;
+  padding: 10px 14px;
+  align-self: flex-start;
+  border-radius: 3px 14px 14px 14px;
+  white-space: pre-wrap;
+}
+.walk-bubble b {
+  display: block;
+  font-size: 12px;
+  color: #00685f;
+  margin-bottom: 3px;
+}
+.walk-bubble.Customer {
+  align-self: flex-end;
+  border-radius: 14px 3px 14px 14px;
+  background: #d2f5df;
+}
+.walk-bubble.Operator {
+  background: #dceefd;
+}
+.walk-compose,
+.walk-finish {
+  padding: 16px;
+}
+.walk-choices {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.walk-choices button {
+  border-radius: 18px;
+  color: #00685f;
+  padding: 7px 12px;
+}
+.walk form input {
+  cursor: text;
+  flex: 1;
+  font-size: 16px;
+}
+.walk form button,
+.walk-choices button:first-child,
+.walk-summary button {
+  background: #00685f;
+  color: white;
+  border-color: #00685f;
+}
+.walk form button {
+  height: 44px;
+}
+.walk :is(form, .walk-summary, .walk-choices) button:first-of-type:hover {
+  background: #004f48;
+}
+.walk button:disabled {
+  opacity: 0.55;
+}
+.walk-summary {
+  padding: 18px 20px;
+  background: #effbf7;
+}
+.walk h3 {
+  font-size: 22px;
+  letter-spacing: -0.5px;
+  margin: 3px 0 8px;
+}
+.walk-summary strong {
+  float: right;
+  color: #00685f;
+}
+.walk-summary button {
+  margin-top: 12px;
+}
+.walk ol {
+  padding: 20px 22px;
+  list-style: none;
+  max-height: 290px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.walk li {
+  padding: 0 0 15px 18px;
+  position: relative;
+  color: #52676b;
+  font-size: 14px;
+}
+.walk li:before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  background: #acc9c4;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.walk li:last-child {
+  font-weight: 600;
+  color: #174240;
+}
+.walk li:last-child:before {
+  background: #007568;
+}
+.walk-links {
+  font-size: 14px;
+  margin-top: 22px;
+}
+@media (max-width: 740px) {
+  .walk {
+    padding: 14px;
+  }
+  .walk-panels {
+    grid-template-columns: 100%;
+  }
+  .walk nav a {
+    font-size: 15px;
+  }
+  .walk-intro {
+    margin: 18px 0 12px;
+  }
+  .walk label {
+    min-width: 130px;
+  }
+  .walk select {
+    padding: 9px 5px;
+    font-size: 14px;
+  }
+  .walk-history {
+    height: 235px;
+    padding: 12px;
+  }
+  .walk header,
+  .walk-compose {
+    padding: 12px;
+  }
+  .walk-choices {
+    gap: 6px;
+  }
+  .walk-choices button {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+}

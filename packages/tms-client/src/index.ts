@@ -261,7 +261,7 @@ export class Client {
       if (v !== undefined) params.set(k, String(v));
     return this.request("ndr?" + params, "ndr", page);
   }
-  async *pages(q: Query, first = 1) {
+  async *pageBatches(q: Query, first = 1) {
     let cursor: number | null = first;
     const seen = new Set<number>();
     while (cursor !== null) {
@@ -274,9 +274,12 @@ export class Client {
       });
       if (result.items.some((x) => x.status && x.status !== q.status))
         throw new TmsError("identity", "ndr");
-      yield result.items;
+      yield result;
       cursor = result.next_page;
     }
+  }
+  async *pages(q: Query, first = 1) {
+    for await (const batch of this.pageBatches(q, first)) yield batch.items;
   }
   async *iterateNdrEvents(q: Query) {
     for await (const items of this.pages(q)) yield* items;

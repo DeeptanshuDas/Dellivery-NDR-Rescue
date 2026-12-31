@@ -1,0 +1,117 @@
+{
+  "started": "2026-12-29T06:37:43.691Z",
+  "updated": "2026-12-29T06:37:49.615Z",
+  "scope": "deployed",
+  "checks": {
+    "frontend": "PASS",
+    "liveness": "PASS",
+    "readiness": "PASS",
+    "portal": "PASS",
+    "sync": "INCONCLUSIVE",
+    "dashboard": "PASS",
+    "carrier": "SKIPPED",
+    "en.start": "SKIPPED",
+    "en.message": "SKIPPED",
+    "en.confirmation": "SKIPPED",
+    "en.readback": "SKIPPED",
+    "en.replay": "SKIPPED",
+    "hi.start": "SKIPPED",
+    "hi.message": "SKIPPED",
+    "hi.confirmation": "SKIPPED",
+    "hi.readback": "SKIPPED",
+    "hi.replay": "SKIPPED",
+    "hinglish.start": "SKIPPED",
+    "hinglish.message": "SKIPPED",
+    "hinglish.confirmation": "SKIPPED",
+    "hinglish.readback": "SKIPPED",
+    "hinglish.replay": "SKIPPED",
+    "ta.start": "SKIPPED",
+    "ta.message": "SKIPPED",
+    "ta.confirmation": "SKIPPED",
+    "ta.readback": "SKIPPED",
+    "ta.replay": "SKIPPED",
+    "operatorConfiguration": "PASS",
+    "worker": "PASS",
+    "queue": "PASS",
+    "invitation": "PASS",
+    "startRoute": "BLOCKED",
+    "messageRoute": "BLOCKED"
+  },
+  "project": "dellivery-ndr-rescue",
+  "alias": "https://dellivery-ndr-rescue-sandy-one.vercel.app",
+  "deployment": "dpl_Auj5H3sr6hSk5Sg68pJUvbiGjXfq",
+  "deploymentStatus": "READY",
+  "schema": {
+    "project": "qdozyxqkdcsdzqwjdnno",
+    "postgres": "17.12",
+    "migrations": 4,
+    "rlsTables": 23,
+    "portalTriggers": 9,
+    "publicApiRoleTablePrivileges": false,
+    "unadjustedPrisma": "schema-drift (23 RLS differences)",
+    "protectedReference": "MATCH",
+    "migrationDeployment": "dpl_CjT92iTUrfcHQKX1CEwSCpaV8BLY",
+    "verificationDeployment": "dpl_7y31fQZphxgtbusdaaFLZtrUXSSR"
+  },
+  "probesWhileWorkerActive": {
+    "/api/portal/status": {
+      "status": 200,
+      "value": {
+        "database": "connected",
+        "worker": "active",
+        "carrier": "partial sync (100 records read)",
+        "lastSync": null,
+        "provider": "openrouter"
+      }
+    },
+    "/health/live": {
+      "status": 200
+    },
+    "/ops": {
+      "status": 200
+    },
+    "/health/ready": {
+      "status": 200
+    },
+    "/api/ndr": {
+      "status": 401
+    },
+    "/": {
+      "status": 200
+    }
+  },
+  "presenter": {
+    "mode": "attended",
+    "heartbeatExpirySeconds": 120,
+    "observedCommittedPages": 2,
+    "queueDuringFirstProbe": 50,
+    "authenticatedList": 200,
+    "invitation": 200,
+    "exchange": 200,
+    "secondExchange": 401,
+    "metricsConsistent": true,
+    "caseDetail": 200,
+    "simulator": 200,
+    "openingPersistedAcrossRequests": true,
+    "maskedCaseSuffix": "0011",
+    "customerRequestForHuman": 202,
+    "workerTick": 200,
+    "operatorState": "HUMAN_REVIEW",
+    "owner": "REVIEW",
+    "timelineEntries": 10,
+    "carrierAction": "NONE"
+  },
+  "evaluationRoutes": {
+    "start": 404,
+    "message": 404,
+    "method": "POST",
+    "payload": "empty object",
+    "result": "BLOCKED"
+  },
+  "isolatedLiveRun": "live-sandbox-20261229T061658Z.json",
+  "notes": [
+    "The live carrier matrix used isolated storage and loopback evaluator routes. No evaluator reattempt was submitted through the public alias.",
+    "The presenter check started an actual operator session on Vercel. Full feed sync was still pending. The operator heartbeat expires after the presenter exits.",
+    "No external LLM quality or cost test was run."
+  ]
+}

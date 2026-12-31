@@ -1,13 +1,16 @@
 # Run from this checkout using PowerShell 7. All environment overrides are process-local.
 [CmdletBinding()]
-param([switch]$CheckOnly, [string]$PublicUrl, [switch]$LiveWrites)
+param([switch]$CheckOnly, [string]$PublicUrl, [switch]$LiveWrites, [switch]$FreshRun)
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot -Parent)
 $started = $false
 $vars = @('DATABASE_URL','WEB_ORIGIN','PORTAL_API_ORIGIN','ENABLE_EVAL_HOOKS','ENABLE_LIVE_SANDBOX_TESTS','SHOWCASE_DROP_ACK','AI_PROVIDER')
 $saved = @{}
+$vars += 'SHOWCASE_RUN_ID'
 foreach ($name in $vars) { $saved[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 try {
+    $env:SHOWCASE_RUN_ID = $null
+    if ($FreshRun -and ($CheckOnly -or $PublicUrl)) { throw 'FreshRun is only for the dedicated 11-case sandbox evaluation.' }
     if ($LiveWrites -and (!$PublicUrl -or $CheckOnly)) { throw 'LiveWrites requires PublicUrl and cannot be combined with CheckOnly.' }
     if ($PublicUrl) {
         $arguments = @('run','demo:smoke',$PublicUrl)
@@ -40,6 +43,12 @@ try {
     } elseif ($LASTEXITCODE -ne 0) { throw 'Could not check private PostgreSQL status.' }
     Invoke-ShowcaseStep @('scripts/showcase.ts','preflight')
     if ($CheckOnly) { Write-Output 'Local checks only. No remote requests.'; return }
+    if ($FreshRun) {
+        if (!(Test-Path "$state/dedicated.json")) { throw 'A prior dedicated sandbox binding is required.' }
+        $env:SHOWCASE_RUN_ID = [guid]::NewGuid().ToString()
+        $state = "$state/runs/$env:SHOWCASE_RUN_ID"
+        Write-Output "New evaluation evidence in $state. Previous shipment reservations stay in force."
+    }
     if (Test-Path "$state/hosted.json") { throw 'Hosted run already recorded. Inspect the evidence before any further actions.' }
     $env:ENABLE_LIVE_SANDBOX_TESTS = 'true'
     try {
@@ -66,9 +75,13 @@ try {
         $env:ENABLE_EVAL_HOOKS = 'false'
         $env:SHOWCASE_DROP_ACK = 'false'
         $env:ENABLE_LIVE_SANDBOX_TESTS = 'false'
-        & $bun scripts/showcase-report.ts
-        if ($LASTEXITCODE -ne 0) { throw 'Could not rebuild the reports. Preserve the private run directory.' }
-        Write-Output 'See docs/sandbox-verification.md and reports/pilot-summary.json.'
+        if ($FreshRun) {
+            Write-Output "Review $state before publishing. Historical reports were preserved."
+        } else {
+            & $bun scripts/showcase-report.ts
+            if ($LASTEXITCODE -ne 0) { throw 'Could not rebuild the reports. Preserve the private run directory.' }
+            Write-Output 'See docs/sandbox-verification.md and reports/pilot-summary.json.'
+        }
     }
 } finally {
     if ($started) { & $ctl -D $cluster -m fast -w stop }

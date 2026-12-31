@@ -14,7 +14,10 @@ if (new URL(api).hostname !== "127.0.0.1") throw Error("LOOPBACK");
 const running = process.argv.includes("--work");
 const master = running ? process.env.DEMO_MASTER! : randomUUID(),
   t = running ? process.env.DEMO_TENANT! : await tenant();
-const clock = () => Date.parse("2026-12-24T08:00:00Z");
+const clock =
+  process.env.DEMO_WALL_CLOCK === "true"
+    ? Date.now
+    : () => Date.parse("2026-12-24T08:00:00Z");
 const items = Array.from(
   { length: Number(process.env.DEMO_COUNT ?? 24) },
   (_, i) => ({
@@ -193,6 +196,7 @@ if (running) {
     return {};
   };
   channels.web.options.attempts = 1;
+  let nextHeartbeat = 0;
   while (true) {
     channels.web.options.model = (
       await db.query(
@@ -205,11 +209,17 @@ if (running) {
     await channels.recover(5);
     await remind(channels.web);
     await p.work((j) => e.executeAction(j));
+    if (Date.now() >= nextHeartbeat) {
+      await db.query(
+        'update "Tenant" set heartbeat=clock_timestamp() where id=$1',
+        [t],
+      );
+      nextHeartbeat = Date.now() + 15000;
+    }
     await Bun.sleep(120);
   }
 } else {
-  const cases = [];
-  for (const [i, item] of items.entries()) {
+  async function prepare(item: (typeof items)[number], i: number) {
     const { conversation_id: id } = await channels.web.start(item.awb, "web");
     const row = (
       await db.query('select rescue from "Conversation" where id=$1', [id])
@@ -218,12 +228,20 @@ if (running) {
       'update "Shipment" set brand=$3 where tenant=$1 and awb=$2',
       [t, item.awb, ["Willow", "Northstar", "Casa", "Indigo"][i % 4]],
     );
-    cases.push({
+    return {
       id,
       caseId: row.rescue,
       awb: item.awb,
       customer: await invite(db, t, "customer", "customer", id, 120),
-    });
+    };
+  }
+  // Keep case indices stable while matching the client's three in-flight requests.
+  const cases = [];
+  for (let start = 0; start < items.length; start += 3) {
+    const batch = items.slice(start, start + 3);
+    cases.push(
+      ...(await Promise.all(batch.map((item, i) => prepare(item, start + i)))),
+    );
   }
   const issue = (actor: string, role: "viewer" | "operator" | "supervisor") =>
     invite(db, t, actor, role, null, 120);
@@ -261,12 +279,23 @@ if (running) {
     process.stdin.on("end", () => process.exit(0));
     process.stdin.resume();
   }
+  async function ready() {
+    const result = await db.query(
+      `select 1 from "Tenant" where id=$1 and environment='demo' and blocked is null
+       and heartbeat > clock_timestamp() - interval '120 seconds'`,
+      [t],
+    );
+    if (!result.rowCount || worker.exitCode !== null)
+      throw Error("UNAVAILABLE");
+  }
   Bun.serve({
     hostname: "127.0.0.1",
     port: Number(new URL(api).port),
     idleTimeout: 150,
-    fetch: app(async () => {}, {
+    fetch: app(ready, {
       demo: true,
+      worker: true,
+      simulatedCarrier: true,
       p,
       channels,
       ops: randomUUID(),

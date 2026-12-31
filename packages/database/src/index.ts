@@ -1,7 +1,21 @@
-import { Pool, type PoolClient } from "pg";
+import { Pool, type PoolClient, type PoolConfig } from "pg";
+import { supabaseCa as ca } from "./supabase-ca";
 export type Tx = PoolClient;
 export const uuid = () => crypto.randomUUID();
 export class Database extends Pool {
+  constructor(config: PoolConfig) {
+    const url = config.connectionString && new URL(config.connectionString);
+    if (url && url.hostname.endsWith(".pooler.supabase.com")) {
+      // pg replaces an explicit ssl object when these URI options are present.
+      for (const key of ["sslmode", "sslrootcert", "sslcert", "sslkey", "ssl"])
+        url.searchParams.delete(key);
+      super({
+        ...config,
+        connectionString: url.href,
+        ssl: { ca, rejectUnauthorized: true },
+      });
+    } else super(config);
+  }
   async tx<T>(work: (c: Tx) => Promise<T>) {
     const c = await this.connect();
     try {

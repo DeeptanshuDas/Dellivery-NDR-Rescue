@@ -7,6 +7,9 @@ import { config } from "./config";
 import { Database, limiter } from "database";
 import { Client } from "tms-client";
 import { Pipeline } from "./ingestion/ingestion";
+import { recoverExpiredJobs } from "database";
+import { remind } from "./orchestration/operations";
+import { Executor } from "./execution";
 
 export function createRuntime() {
   const controller = new AbortController();
@@ -105,7 +108,28 @@ export function createRuntime() {
     env.TMS_RATE_LIMIT_PER_MINUTE,
   );
 
+  const executor = new Executor(p, env.MASTER_KEY, async () => false);
+  async function tick(chatOnly = false) {
+    await recoverExpiredJobs(db, t);
+    await remind(channels.web);
+    await channels.recover(1);
+    const worked = chatOnly
+      ? false
+      : await p.work(
+          (j) => executor.executeAction(j),
+          undefined,
+          undefined,
+          true,
+        );
+    // Never mark readiness on a mere HTTP probe or before the worker runs.
+    await db.query(
+      'update "Tenant" set heartbeat=clock_timestamp() where id=$1 and blocked is null',
+      [t],
+    );
+    return worked;
+  }
   const api = app(check, {
+    tick,
     demo: env.DEMO_CHAT_ENABLED,
     worker: env.WORKER_ENABLED,
     provider: env.AI_PROVIDER,
@@ -118,6 +142,7 @@ export function createRuntime() {
   });
   return {
     api,
+    tick,
     initializeTenant,
     env,
     db,

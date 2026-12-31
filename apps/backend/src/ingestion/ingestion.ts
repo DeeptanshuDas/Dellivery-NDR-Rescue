@@ -172,6 +172,90 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
       await recordTimelineEvent(c, t, parcel.id, "feed", "CLOSED", row.id);
     return row.id;
   }
+  // Bound the number of cross-region round trips per presenter request.
+  // Keep repeated parcels in source order and use the normal closure path.
+  private async openPage(c: Tx, rows: Event[]) {
+    if (!rows.length) return;
+    const page = rows.map(normalizeNdrEvent);
+    if (
+      new Set(page.map((x) => x.awb)).size !== page.length ||
+      new Set(page.map(resolveEventIdentity)).size !== page.length
+    ) {
+      for (const x of page) await this.ingestNdrEvent(c, x, "open");
+      return;
+    }
+    const parcels = await c.query(
+      `insert into "Shipment"(id,tenant,awb,brand)
+       select gen_random_uuid()::text,$1,awb,brand from jsonb_to_recordset($2) p(awb text,brand text) order by awb
+       on conflict(tenant,awb) do update set brand=coalesce(excluded.brand,"Shipment".brand)
+       returning id,awb,status`,
+      [
+        this.tenant,
+        JSON.stringify(
+          page.map((x) => ({ awb: x.awb, brand: x.brand || null })),
+        ),
+      ],
+    );
+    const byAwb = new Map(parcels.rows.map((r) => [r.awb, r]));
+    const open = [];
+    for (const x of page) {
+      const parcel = byAwb.get(x.awb);
+      if (!parcel) throw Error("MISSING_SHIPMENT");
+      if (terminal(parcel.status)) await this.ingestNdrEvent(c, x, "open");
+      else
+        open.push({
+          source: resolveEventIdentity(x),
+          shipment: parcel.id,
+          event: uuid(),
+          reason: x.reason_code,
+          category: reasons.includes(x.reason_code) ? x.reason_code : "UNKNOWN",
+          occurred: x.attempted_at,
+          preferred: x.customer?.preferred_language,
+          digest: this.digest(resolveEventIdentity(x) + "/" + x.awb),
+        });
+    }
+    if (!open.length) return;
+    // Only rows whose new ID was inserted can create cases, jobs or history.
+    // The whole statement and the sync cursor share the fenced transaction.
+    const result = await c.query(
+      `with incoming as (
+        select * from jsonb_to_recordset($2) i(event text,shipment text,source text,
+          reason text,category text,occurred timestamptz,preferred text,digest text)
+      ), matched as (
+        insert into "NDREvent"(id,tenant,shipment,source,reason,category,status,occurred)
+        select event,$1,shipment,source,reason,category,'open',occurred from incoming order by source
+        on conflict(tenant,source) do update set status="NDREvent".status
+          where "NDREvent".shipment=excluded.shipment
+        returning id,source,status
+      ), fresh as (
+        select i.* from incoming i join matched m on m.id=i.event
+      ), receipts as (
+        insert into "IngestionReceipt"(id,tenant,source,identity,digest,status)
+        select gen_random_uuid()::text,$1,'feed',i.source,i.digest,'VERIFIED'
+        from incoming i join matched m using(source) where m.status='open'
+        on conflict(tenant,source,identity) do update set attempts="IngestionReceipt".attempts+1
+      ), cases as (
+        insert into "RescueCase"(id,tenant,event,shipment,status)
+        select gen_random_uuid()::text,$1,event,shipment,'QUEUED' from fresh
+      ), history as (
+        insert into "TimelineEvent"(id,tenant,shipment,source,kind,ref,dedupe,occurred,recorded)
+        select gen_random_uuid()::text,$1,shipment,h.origin,h.kind,event,h.kind||event,occurred,clock_timestamp()
+        from fresh cross join lateral (values ('feed','NORMALIZED'),('preference',preferred)) h(origin,kind)
+        where h.origin='feed' or h.kind in ('en','hi','ta','hinglish','ta-latin')
+      ), jobs as (
+        insert into "Job"(id,tenant,kind,ref,dedupe,priority)
+        select gen_random_uuid()::text,$1,'enrich',event,'enrich'||event,0 from fresh
+      ) select source,status from matched`,
+      [this.tenant, JSON.stringify(open)],
+    );
+    if (result.rowCount !== open.length) throw Error("IDENTITY_MISMATCH");
+    const closed = new Set(
+      result.rows.filter((r) => r.status === "closed").map((r) => r.source),
+    );
+    for (const x of page)
+      if (closed.has(resolveEventIdentity(x)))
+        await this.ingestNdrEvent(c, x, "open");
+  }
   async schedule(filter: "open" | "closed") {
     const t = this.tenant;
     return this.db.tx(async (c) => {
@@ -198,31 +282,66 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
   reconcileClosedNdrs() {
     return this.schedule("closed");
   }
-  private async scan(j: Job, status: "open" | "closed") {
+  private async scan(j: Job, status: "open" | "closed", singlePage: boolean) {
     const previous = (
       await this.db.query(
-        'select pages,total,error from "SyncRun" where tenant=$1 and id=$2',
+        'select pages,total,error,status from "SyncRun" where tenant=$1 and id=$2',
         [j.tenant, j.ref],
       )
     ).rows[0];
-    let pages = previous.error === "throttle" ? previous.pages : 0,
+    let pages =
+        previous.error === "throttle" ||
+        previous.status === "QUEUED" ||
+        (singlePage && previous.status === "RETRY_WAIT")
+          ? previous.pages
+          : 0,
       total = pages ? previous.total : 0;
-    for await (const rows of this.client.forJob(j.signal).pages(
-      {
-        status,
-        per_page: this.size,
-      },
-      pages + 1,
-    )) {
+    for await (const { items: rows, next_page } of this.client
+      .forJob(j.signal)
+      .pageBatches(
+        {
+          status,
+          per_page: this.size,
+        },
+        pages + 1,
+      )) {
+      if (
+        singlePage &&
+        next_page !== null &&
+        (next_page !== pages + 2 || next_page > 1000)
+      )
+        throw new TmsError("incomplete", "ndr");
       await this.db.tx(async (c) => {
         await guard(c, j);
-        for (const x of rows) await this.ingestNdrEvent(c, x, status);
+        if (singlePage && status === "open") await this.openPage(c, rows);
+        else for (const x of rows) await this.ingestNdrEvent(c, x, status);
         await c.query(
-          `update "SyncRun" set pages=$3,total=$4,status='RUNNING' where tenant=$1 and id=$2`,
-          [j.tenant, j.ref, ++pages, (total += rows.length)],
+          `update "SyncRun" set pages=$3,total=$4,status=$5,error=null where tenant=$1 and id=$2`,
+          [
+            j.tenant,
+            j.ref,
+            ++pages,
+            (total += rows.length),
+            singlePage && next_page !== null ? "QUEUED" : "RUNNING",
+          ],
         );
         await guard(c, j);
+        if (singlePage && next_page !== null) {
+          // Release the fenced job atomically with the committed page. This
+          // continuation consumes no failure budget and survives a cold start.
+          await c.query(
+            `update "Job" set status='READY',owner=null,expires=null,available=clock_timestamp(),error=null where tenant=$1 and id=$2`,
+            [j.tenant, j.id],
+          );
+        } else if (singlePage) {
+          await c.query(
+            `update "SyncRun" set status='SUCCEEDED',finished=now() where tenant=$1 and id=$2`,
+            [j.tenant, j.ref],
+          );
+          await completeJob(c, j);
+        }
       });
+      if (singlePage) return;
     }
     await this.db.tx(async (c) => {
       await guard(c, j);
@@ -354,6 +473,7 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
     execute?: (j: Job) => Promise<void>,
     action?: string,
     kinds?: ("open" | "closed")[],
+    singlePage = false,
   ) {
     const j = await claimJob(this.db, this.tenant, this.lease, action, kinds);
     if (!j) return false;
@@ -370,9 +490,13 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
       });
     const controller = new AbortController();
     j.signal = controller.signal;
+    const lease =
+      singlePage && (j.kind === "open" || j.kind === "closed")
+        ? Math.max(180000, this.lease)
+        : this.lease;
     const timer = setInterval(
       () =>
-        void renew(this.db, j, this.lease)
+        void renew(this.db, j, lease)
           .then((ok) => {
             if (!ok) {
               runtime.lease_losses++;
@@ -380,11 +504,14 @@ where "NDREvent".shipment=excluded.shipment returning id,status`,
             } else runtime.lease_renewals++;
           })
           .catch(() => controller.abort()),
-      this.lease / 3,
+      lease / 3,
     );
     try {
-      if (j.kind === "open" || j.kind === "closed") await this.scan(j, j.kind);
-      else if (j.kind === "hook") await this.verifySignal(j);
+      if (j.kind === "open" || j.kind === "closed") {
+        if (singlePage && !(await renew(this.db, j, lease)))
+          throw Error("LEASE_LOST");
+        await this.scan(j, j.kind, singlePage);
+      } else if (j.kind === "hook") await this.verifySignal(j);
       else if (j.kind === "enrich") await this.enrichShipment(j);
       else if (["action", "reconcile"].includes(j.kind) && execute)
         await execute(j);

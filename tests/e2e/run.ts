@@ -57,15 +57,58 @@ try {
     ready(demo, new URL("/health/ready", api)),
     ready(next, new URL("/ops", web)),
   ]);
-  const suite = start("node", [
-    "node_modules/@playwright/test/cli.js",
-    "test",
-    "--config",
-    "tests/e2e/playwright.config.ts",
-    ...process.argv.slice(2),
-  ]);
-  const [code] = await once(suite, "exit");
-  process.exitCode = code ?? 1;
+  if (process.argv.includes("--present")) {
+    console.log(
+      "Local practice only. The carrier is simulated. Keep this window open.",
+    );
+    console.log(
+      "Choose shipment 1010 in Operations, then select Open customer chat.",
+    );
+    const { ops } = await Bun.file("data/reports/portal-demo.json").json();
+    if (
+      !new RegExp("^/ops#invite=[a-f0-9]{64}$").test(
+        ops.slice(web.origin.length),
+      ) ||
+      !ops.startsWith(web.origin)
+    )
+      throw Error("Invalid practice invitation");
+    const launcher = spawn(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-Command",
+        "Start-Process -FilePath $env:RESCUE_PRACTICE_URL",
+      ],
+      {
+        windowsHide: true,
+        env: {
+          SystemRoot: process.env.SystemRoot,
+          PATH: process.env.PATH,
+          RESCUE_PRACTICE_URL: ops,
+        },
+      },
+    );
+    const [code] = await once(launcher, "exit");
+    if (code !== 0) throw Error("Cannot open browser");
+    console.log("Press Enter here to stop the demo and shut down PostgreSQL.");
+    const stopped = await Promise.race([
+      once(demo, "exit").then(() => false),
+      once(next, "exit").then(() => false),
+      once(process.stdin, "data").then(() => true),
+    ]);
+    process.stdin.pause();
+    if (!stopped) throw Error("Practice service exited");
+  } else {
+    const suite = start("node", [
+      "node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "tests/e2e/playwright.config.ts",
+      ...process.argv.slice(2),
+    ]);
+    const [code] = await once(suite, "exit");
+    process.exitCode = code ?? 1;
+  }
 } finally {
   for (const child of children) child.stdin?.end();
   await Bun.sleep(600);

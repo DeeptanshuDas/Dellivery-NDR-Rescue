@@ -1,5 +1,7 @@
 # Deployment audit · 28 December 2026
 
+This table records the initial audit. See the [29 December release decision](production-readiness.md) for the migration, corrected deployment and live verification results.
+
 Reviewed all six phases, repository instructions, Turborepo 2.11.17 and Next.js 16.3.8 guides, manifests, Prisma contract and migrations, worker and HTTP entry points, portal proxy, evaluator routes, dataset loaders, carrier client, existing reports and Vercel build and runtime logs. The original two services, binding, route order and schema remain intact.
 
 | Priority | Finding | Resolution and evidence |

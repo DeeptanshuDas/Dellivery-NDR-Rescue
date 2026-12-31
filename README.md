@@ -1,6 +1,10 @@
 # Delivery Rescue
 
-**Live release blocked · 28 December 2026.** The [existing Vercel homepage](https://dellivery-ndr-rescue-sandy-one.vercel.app) responds, but its backend failed startup. The corrected local build passed both service builds and 116 tests. The [release decision](docs/production-readiness.md) separates the deployed failures, pilot replay and saved sandbox evidence.
+**Browser practice** — Select **Try the demo** on the new homepage, or run `bun run demo:browser` and open `data/reports/DeliveryRescue-Demo.html` in Chrome. The customer chat and operations timeline use a simulated carrier in the browser. No credentials are needed. See the [practice script](docs/demo-walkthrough.md#public-practice-in-a-browser).
+
+**Local demo on the prepared Windows machine** — Run `node scripts/operations-demo.mjs` and keep the terminal open. Select shipment **1010** and **Open customer chat**. The demo uses 24 synthetic cases and a simulated carrier. Run `node scripts/operations-demo.mjs --check` separately for the automated rehearsal.
+
+**Hosted demo pending access, 31 December 2026.** The previous alias returned HTTP 404 and the requested v5ms deployment returned HTTP 503 for readiness. Use browser practice until the owning Vercel project is connected and the release checks pass. The [earlier production checks](reports/vercel-smoke-20261230T185525Z.json) cover 1,990 feed records, four language bookings and zero extra events after replay. See [release status](docs/production-readiness.md) and [worker setup](docs/vercel-deployment.md#continuous-worker).
 
 Start with the [five-minute demo](docs/demo-walkthrough.md), [deployment guide](docs/vercel-deployment.md), [environment inventory](docs/environment-variables.md), [audit](docs/deployment-audit.md), [coverage matrix](docs/requirement-traceability.md) and [known limitations](docs/known-limitations.md).
 
@@ -342,7 +346,7 @@ Start with worker freshness, queue age and remaining carrier budget. Then compar
 
 ## Pilot demonstration
 
-The public homepage separates measured replay and hosted evidence. The last hosted matrix recorded five verified changes, one inconclusive prepaid case and five skipped scenarios. A fresh authenticated TMS check was blocked by DNS. To open customer chat on a dedicated sandbox, enable `DEMO_CHAT_ENABLED=true`, issue an operator invitation and choose a current case in `/ops`. Use the case's Timeline and Actions tabs to inspect confirmation and verification.
+The public homepage separates measured replay and hosted evidence. The [29 December live matrix](reports/live-sandbox-20261229T061658Z.json) verified all 11 scenarios in a Vercel Sandbox with isolated storage and real carrier calls. Nine changes added one event each. Takeover and silence left the carrier unchanged. The first address attempt stopped before dispatch, and a fresh shipment passed after pacing was added. To open customer chat on a dedicated sandbox, enable `DEMO_CHAT_ENABLED=true`, issue an operator invitation and choose a current case in `/ops`. Use the case's Timeline and Actions tabs to inspect confirmation and verification.
 
 After `bun run db:deploy`, run `bun run demo:init --pilot-only` from a trusted machine with the private files. Set `ENABLE_LIVE_SANDBOX_TESTS=true` temporarily for `bun run demo:sync` or the combined `bun run demo:init`. No historical AWBs are sent by the pilot importer. See the [full setup and smoke instructions](docs/vercel-deployment.md).
 

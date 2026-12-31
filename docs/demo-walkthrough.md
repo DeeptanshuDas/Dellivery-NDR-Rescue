@@ -1,10 +1,44 @@
 # Five-minute DeliveryRescue walkthrough
 
-## Before presenting
+## Public practice in a browser
 
-Run the [release checks](vercel-deployment.md). Verify the origin, a fresh worker heartbeat and a successful open-feed sync. Use the operational sandbox tenant. Set `DEMO_CHAT_ENABLED=true` only there. Issue an operator invitation privately and open it within 15 minutes. Use a second open case for takeover. Keep the [saved sandbox evidence](sandbox-verification.md) and [pilot results](pilot-evaluation-results.md) available in another tab.
+Open **Try the demo** on a build with the new homepage or run `bun run demo:browser` in the repository and open `data/reports/DeliveryRescue-Demo.html` in Chrome. The chat and timeline run in one tab. The standalone file also works without internet. Only the hosted version links to the recorded results and the private console.
 
-The current hosted backend failed its health checks. Until the corrected release passes, use the [local demonstration](../README.md#quick-start) and announce its fixture carrier. The homepage's recorded evaluations can be shown separately.
+1. Choose **Hinglish** and select the suggested morning slot. Point out the proposed date and zero carrier changes before confirmation.
+2. Confirm with **Haan**. Select **Replay last write** and show that the practice count stays at one.
+3. Select **Start over**, **Ask a person**, then **Take over chat**. Type an operator response and show that automation has paused.
+4. For address collection, choose **Fix address** and use both sample replies. Only the example pincode 110016 is enabled. The payment scenario permits a simulated switch to prepaid and never collects money.
+
+This practice uses the shared language rules and planner with an in-memory carrier. It does not access the operator queue or demonstrate a live TMS write. Changing the scenario or starting language resets the conversation.
+
+## Practice now on the prepared Windows machine
+
+Run `node scripts/operations-demo.mjs` in the project root and keep the window open. This works with Windows script signing enabled. The launcher uses the prepared Bun executable and PostgreSQL test cluster, builds the web app if missing and opens a private operator invitation. The [local homepage](http://127.0.0.1:3450/) shows database and worker status. All 24 cases are synthetic and the carrier is simulated. For a fresh checkout, follow [Quick start](../README.md#quick-start).
+
+Open the Willow shipment ending **1010**, choose **Open customer chat**, type **tomorrow morning**, wait for the date and slot, then reply **yes**. On Saturdays, use **day after tomorrow morning** because Sunday is unavailable. Show **Verified update** and the timeline. For a second flow, choose another case and claim it before the customer confirms. Press Enter in the demo terminal to stop the services.
+
+Run `node scripts/operations-demo.mjs --check` with the demo stopped for a headless Chrome rehearsal. It checks the booking, the operator evidence and viewer permissions, then shuts down the test services. Screenshots are saved under `data/reports/practice-*.png`.
+
+## Live operator demo on Windows
+
+Wait until the [release checks](production-readiness.md) pass on v5ms. The previous sandy-one address is no longer serving the application.
+
+From the prepared checkout, run `node scripts/operations-demo.mjs --live`. This uses the hosted worker and opens the private invitation. The PowerShell alternative is `powershell.exe -NoProfile -File .\scripts\Start-LiveOperations.ps1`. Keep the terminal open. Check the status panel for a connected database and an active worker. The first page can take a few minutes. A partial queue does not indicate that the full feed has synced.
+
+1. Select an unassigned open case with the **Later delivery** reason and English preference. Use a fresh shipment in the dedicated sandbox. The last four digits vary.
+2. Select **Start customer chat** for a new case or **Open customer chat** for an existing chat, request an offered delivery date and slot, and review the proposed change. Confirm only if you intend a real sandbox booking.
+3. Show the operations timeline. Call the change verified only after the ledger records carrier confirmation. If status is uncertain, inspect the carrier before any retry.
+4. Use a different case to demonstrate operator takeover. Stop the terminal with Ctrl+C. A stale worker warning is expected after two minutes without a running worker.
+
+### Prepared operator handoff
+
+Search for **0011** or use the review filter. On 29 December the deployed worker routed a request for a person to **Human review**. The timeline showed ten entries with no carrier action. Choose **Claim case** to take over if it is still available. Public visitors need a private operator invitation to see this queue. For a new booking select a different, unassigned case.
+
+## Before presenting live
+
+Run the [release checks](vercel-deployment.md). Verify the origin, a fresh worker heartbeat and a successful open-feed sync. Use the operational sandbox tenant. Set `DEMO_CHAT_ENABLED=true` only there. Issue an operator invitation privately and open it within two minutes. Use a second open case for takeover. Keep the [saved sandbox evidence](sandbox-verification.md) and [pilot results](pilot-evaluation-results.md) available in another tab.
+
+If the live queue is unavailable, switch to the Windows practice demo above and disclose that its carrier is simulated. The public homepage lists the saved live results separately.
 
 ## 0:00–1:00 · Find a failed shipment
 
@@ -33,7 +67,7 @@ On the second active case, choose **Claim case**, send a customer question, and 
 
 On an expendable case send STOP. Show the acknowledgement and canceled outreach. Do not initiate another automated conversation for it. Alternatively use an address case, submit a five-digit pincode, then provide an approved serviceable six-digit sandbox pincode, city and landmark. Review before confirming. For COD conversion enable the prepaid policy only with authorization. A payment link does not establish payment.
 
-Open `/#results`. Expand the language and reason tables. State that the benchmark used known pilot examples and a fixture carrier. Expand hosted evidence to show the English lost acknowledgement, one observed event and the verified state. Point out the incomplete prepaid case and skipped scenarios.
+Open `/#results`. Expand the language and reason tables. State that the benchmark used known pilot examples and a fixture carrier. Expand hosted evidence to show the English lost acknowledgement, one observed event and the verified state. Show how a throttled address attempt ended with zero dispatches before a fresh shipment passed. Prepaid reached payment pending. Takeover and silence added no carrier events.
 
 ## 4:00–5:00 · Explain impact and limits
 

@@ -94,8 +94,9 @@ export type Action = z.infer<typeof action>;
 export function availableSlots(date: string, now: number) {
   const local = now + 19800000;
   const start = Date.parse(date);
+  const endHour = { morning: 12, afternoon: 17, evening: 24 };
   return (["morning", "afternoon", "evening"] as const).filter(
-    (_, i) => local < start + [12, 17, 24][i] * 3600000,
+    (slot) => local < start + endHour[slot] * 3600000,
   );
 }
 export function validate(input: unknown, now: number) {

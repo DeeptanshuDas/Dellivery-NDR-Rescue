@@ -594,34 +594,36 @@
       "status": "VERIFIED"
     },
     "setup": {
-      "at": "2026-12-27T16:35:46.880Z",
+      "at": "2026-12-29T06:16:58.380Z",
       "status": "authenticated",
       "pageSize": 50
     },
     "sync": {
-      "at": "2026-12-27T16:36:47.052Z",
       "passes": [
         {
           "pages": 40,
-          "rows": 2000,
-          "cases": 2000,
+          "rows": 1996,
+          "cases": 1996,
           "duplicates": 0
         },
         {
           "pages": 40,
-          "rows": 2000,
-          "cases": 2000,
-          "duplicates": 2000
+          "rows": 1996,
+          "cases": 1996,
+          "duplicates": 1996
         }
       ],
-      "complete": true,
+      "next": 1,
+      "rows": 0,
       "pages": 0,
-      "rows": 0
+      "before": 1996,
+      "at": "2026-12-29T06:19:13.941Z",
+      "complete": true
     },
     "hosted": {
-      "at": "2026-12-27T16:42:00.024Z",
+      "complete": true,
+      "at": "2026-12-29T06:30:05.147Z",
       "environment": "SANDBOX_SHOWCASE",
-      "complete": false,
       "results": [
         {
           "scenario": "English",
@@ -630,10 +632,10 @@
           "kind": "reattempt",
           "pass": true,
           "before": 1,
-          "awbSuffix": "…0644",
-          "date": "2026-12-28",
+          "awbSuffix": "…1442",
+          "date": "2026-12-30",
           "slot": "morning",
-          "checkedAt": "2026-12-27T16:37:49.277Z",
+          "checkedAt": "2026-12-29T06:20:03.135Z",
           "after": 2,
           "newEvents": 1,
           "exact": true,
@@ -655,10 +657,35 @@
           "kind": "reattempt",
           "pass": true,
           "before": 1,
-          "awbSuffix": "…0934",
-          "date": "2026-12-28",
+          "awbSuffix": "…1303",
+          "date": "2026-12-30",
           "slot": "evening",
-          "checkedAt": "2026-12-27T16:38:49.589Z",
+          "checkedAt": "2026-12-29T06:20:13.701Z",
+          "after": 2,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Hindi",
+          "lang": "hi",
+          "channel": "eval",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…0024",
+          "date": "2026-12-30",
+          "slot": "morning",
+          "checkedAt": "2026-12-29T06:21:02.553Z",
           "after": 2,
           "newEvents": 1,
           "exact": true,
@@ -675,41 +702,16 @@
           "opsEvidence": true
         },
         {
-          "scenario": "Hindi",
-          "lang": "hi",
-          "channel": "eval",
-          "kind": "reattempt",
-          "pass": true,
-          "before": 1,
-          "awbSuffix": "…1566",
-          "date": "2026-12-28",
-          "slot": "morning",
-          "checkedAt": "2026-12-27T16:39:49.953Z",
-          "after": 2,
-          "newEvents": 1,
-          "exact": true,
-          "attributable": true,
-          "verified": true,
-          "trace": [
-            "PENDING",
-            "IN_FLIGHT",
-            "VERIFY_PENDING",
-            "VERIFIED"
-          ],
-          "ackLost": false,
-          "opsEvidence": true
-        },
-        {
           "scenario": "Tamil",
           "lang": "ta",
           "channel": "eval",
           "kind": "reattempt",
           "pass": true,
           "before": 1,
-          "awbSuffix": "…0872",
-          "date": "2026-12-28",
+          "awbSuffix": "…1481",
+          "date": "2026-12-30",
           "slot": "morning",
-          "checkedAt": "2026-12-27T16:40:42.337Z",
+          "checkedAt": "2026-12-29T06:21:13.491Z",
           "after": 2,
           "newEvents": 1,
           "exact": true,
@@ -732,9 +734,9 @@
           "kind": "address",
           "pass": true,
           "before": 1,
-          "awbSuffix": "…1540",
+          "awbSuffix": "…0127",
           "invalidPinRejected": true,
-          "checkedAt": "2026-12-27T16:40:53.059Z",
+          "checkedAt": "2026-12-29T06:26:59.946Z",
           "after": 2,
           "newEvents": 1,
           "exact": true,
@@ -754,12 +756,162 @@
           "lang": "en",
           "channel": "eval",
           "kind": "payment-mode",
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…0696",
+          "checkedAt": "2026-12-29T06:28:00.070Z",
+          "after": 2,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Return",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "rto",
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…1901",
+          "checkedAt": "2026-12-29T06:28:02.499Z",
+          "after": 2,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "STOP",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "opt-out",
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…0664",
+          "checkedAt": "2026-12-29T06:29:02.706Z",
+          "after": 2,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false,
+          "opsEvidence": true
+        },
+        {
+          "scenario": "Takeover",
+          "lang": "en",
+          "channel": "web",
+          "kind": null,
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…1105",
+          "checkedAt": "2026-12-29T06:29:03.796Z",
+          "after": 1,
+          "newEvents": 0,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": null,
+          "ackLost": false
+        },
+        {
+          "scenario": "Silence",
+          "lang": "en",
+          "channel": "web",
+          "kind": null,
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…1609",
+          "reminders": 1,
+          "checkedAt": "2026-12-29T06:30:02.804Z",
+          "after": 1,
+          "newEvents": 0,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": null,
+          "ackLost": false
+        },
+        {
+          "scenario": "Web booking",
+          "lang": "en",
+          "channel": "web",
+          "kind": "reattempt",
+          "pass": true,
+          "before": 1,
+          "awbSuffix": "…1924",
+          "date": "2026-12-30",
+          "slot": "morning",
+          "checkedAt": "2026-12-29T06:30:05.147Z",
+          "after": 2,
+          "newEvents": 1,
+          "exact": true,
+          "attributable": true,
+          "verified": true,
+          "trace": [
+            "PENDING",
+            "IN_FLIGHT",
+            "VERIFY_PENDING",
+            "VERIFIED"
+          ],
+          "ackLost": false
+        }
+      ],
+      "interruptedAttempts": [
+        {
+          "scenario": "Address",
+          "lang": "en",
+          "channel": "eval",
+          "kind": "address",
           "pass": false,
           "before": 1,
-          "awbSuffix": "…1656",
-          "error": "UNVERIFIED"
+          "awbSuffix": "…0829",
+          "invalidPinRejected": true,
+          "checkedAt": "2026-12-29T06:23:59.566Z",
+          "after": 1,
+          "newEvents": 0,
+          "exact": false,
+          "attributable": false,
+          "verified": false,
+          "trace": [
+            "PENDING"
+          ],
+          "ackLost": false,
+          "error": "EVIDENCE",
+          "dispatches": 0,
+          "job": "CANCELLED",
+          "cause": "Throttled before dispatch. Isolated job cancelled after carrier readback. Continued with a different reserved shipment."
         }
-      ]
+      ],
+      "execution": "Vercel Sandbox, isolated PostgreSQL, live TMS. Evaluator HTTP routes and web sessions served inside the test runner. Local language rules. Two sessions of the harness within a single VM.",
+      "dispatches": {
+        "verified": 9,
+        "attempts": 9,
+        "cancelledBeforeDispatch": 1
+      }
     }
   }
 }

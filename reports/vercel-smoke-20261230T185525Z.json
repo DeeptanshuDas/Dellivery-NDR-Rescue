@@ -1,0 +1,202 @@
+{
+  "project": "dellivery-ndr-rescue",
+  "origin": "https://dellivery-ndr-rescue-sandy-one.vercel.app",
+  "deployment": "dpl_DvGeXFvRVGAy4FsUf9Ww7JjXNXBn",
+  "state": "READY",
+  "dateIST": "2026-12-31",
+  "started": "2026-12-30T18:55:25.029Z",
+  "updated": "2026-12-30T19:02:31.295Z",
+  "publicChecks": {
+    "/health/live": {
+      "status": 200,
+      "response": {
+        "live": true
+      }
+    },
+    "/api/portal/status": {
+      "status": 200,
+      "response": {
+        "database": "connected",
+        "worker": "active",
+        "carrier": "last sync succeeded",
+        "lastSync": "2026-12-30T18:55:12.592Z",
+        "provider": "openrouter"
+      }
+    },
+    "/api/ndr": {
+      "status": 401
+    },
+    "/health/ready": {
+      "status": 200,
+      "response": {
+        "ready": true
+      }
+    },
+    "/ops": {
+      "status": 200
+    },
+    "/": {
+      "status": 200,
+      "recordedEvidence": true
+    }
+  },
+  "supabaseVerification": "vercel-smoke-20261229T063743Z.json",
+  "sync": {
+    "status": "SUCCEEDED",
+    "pages": 40,
+    "recordsRead": 1990,
+    "finished": "2026-12-30T18:55:12.592Z",
+    "transientRetriesAfterRelease": 3
+  },
+  "operator": {
+    "total": 1990,
+    "eligible": 1,
+    "excluded": 1989,
+    "unassignedEnglishLaterDelivery": 51,
+    "review": {
+      "suffix": "0011",
+      "state": "HUMAN_REVIEW",
+      "timeline": 10,
+      "verification": "NONE"
+    },
+    "mode": "attended",
+    "staleAfterSeconds": 120
+  },
+  "evaluator": {
+    "productionEnabled": true,
+    "start": "POST /api/eval/conversations",
+    "messages": "POST /api/eval/conversations/:id/messages",
+    "method": "One isolated reservation per final scenario, separate HTTP calls, exact localized date and slot before consent. Independent carrier state and timeline comparison. Same confirmation key replay followed by another carrier read.",
+    "results": [
+      {
+        "lang": "en",
+        "at": "2026-12-30T18:57:32.569Z",
+        "masked": "0018",
+        "before": 1,
+        "day": "2027-01-01",
+        "slot": "morning",
+        "eligible": true,
+        "start": true,
+        "message": true,
+        "confirmation": true,
+        "readback": true,
+        "newEvents": 1,
+        "after": 2,
+        "replay": true,
+        "afterReplay": 2,
+        "deduplicated": true,
+        "checkedAt": "2026-12-30T18:58:54.856Z"
+      },
+      {
+        "lang": "hi",
+        "at": "2026-12-30T18:58:03.705Z",
+        "masked": "0035",
+        "before": 1,
+        "day": "2027-01-01",
+        "slot": "morning",
+        "eligible": true,
+        "start": true,
+        "message": true,
+        "confirmation": true,
+        "readback": true,
+        "newEvents": 1,
+        "after": 2,
+        "replay": true,
+        "afterReplay": 2,
+        "deduplicated": true,
+        "checkedAt": "2026-12-30T18:59:56.671Z"
+      },
+      {
+        "lang": "hinglish",
+        "at": "2026-12-30T18:58:42.755Z",
+        "masked": "0019",
+        "before": 1,
+        "day": "2027-01-01",
+        "slot": "evening",
+        "eligible": true,
+        "start": true,
+        "message": true,
+        "readback": true,
+        "newEvents": 1,
+        "after": 2,
+        "recoveredUsingOriginalKey": true,
+        "confirmation": true,
+        "replay": true,
+        "afterReplay": 2,
+        "deduplicated": true,
+        "checkedAt": "2026-12-30T19:01:05.865Z"
+      },
+      {
+        "lang": "ta",
+        "at": "2026-12-30T18:59:15.640Z",
+        "masked": "0007",
+        "before": 1,
+        "day": "2027-01-01",
+        "slot": "morning",
+        "eligible": true,
+        "start": true,
+        "message": true,
+        "readback": true,
+        "newEvents": 1,
+        "after": 2,
+        "recoveredUsingOriginalKey": true,
+        "confirmation": true,
+        "replay": true,
+        "afterReplay": 2,
+        "deduplicated": true,
+        "checkedAt": "2026-12-30T19:01:42.833Z"
+      }
+    ],
+    "interrupted": [
+      {
+        "language": "en",
+        "masked": "0014",
+        "stage": "proposal",
+        "confirmationSent": false,
+        "readback": {
+          "status": "NDR",
+          "timeline": 1,
+          "nextAttempt": false
+        },
+        "action": "Left reserved. A different shipment completed the English scenario."
+      }
+    ],
+    "recovery": "Hinglish and Tamil first confirmation responses were unavailable to the runner. The carrier showed one event before retrieving the stored response with the original idempotency key. The final read confirmed the same event after replay."
+  },
+  "isolatedMatrix": "live-sandbox-20261229T061658Z.json",
+  "browser": {
+    "hosted": "BLOCKED",
+    "reason": "Local headless Chrome reported ERR_NETWORK_ACCESS_DENIED opening the production homepage. Separate hosted API and HTML tests ran successfully.",
+    "localPreviousPassed": 27
+  },
+  "local": {
+    "integrationPassed": 27,
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "backendNodeImports": 2,
+    "webProductionBuild": "PASS",
+    "releaseScanFlags": 0
+  },
+  "limitations": [
+    "Feed records are distinct from historical pilot samples. Counts reflect the completed scan, not later carrier changes.",
+    "Booking a slot does not establish final delivery. The tests did not measure standalone model quality or cost."
+  ],
+  "attended": {
+    "started": "2026-12-30T19:02:08.420Z",
+    "updated": "2026-12-30T19:02:24.003Z",
+    "checks": {
+      "frontend": "PASS",
+      "liveness": "PASS",
+      "readiness": "PASS",
+      "portal": "PASS",
+      "sync": "PASS",
+      "dashboard": "PASS",
+      "operatorConfiguration": "PASS",
+      "worker": "PASS",
+      "queue": "PASS",
+      "invitation": "PASS",
+      "startRoute": "PASS",
+      "messageRoute": "PASS"
+    }
+  }
+}

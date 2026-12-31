@@ -108,7 +108,7 @@ function parseAddress(s: string, m: Memory) {
     if (index >= 0) {
       if (index === 0 || fields.length - index > 2) return {};
       a.line1 = fields.slice(0, index).join(", ");
-      a.landmark = lm(fields[index]);
+      a.landmark = lm(fields[index]!);
       a.city = fields[index + 1] ?? m.trusted?.city;
     } else if (fields.length === 3) {
       [a.line1, a.landmark, a.city] = fields;
@@ -137,7 +137,7 @@ export async function plan(
 ): Promise<Decision> {
   const s = raw.trim(),
     l = x.language,
-    k = x.intents[0],
+    k = x.intents[0] ?? "UNCLEAR",
     m = structuredClone(previous),
     pending = m.pending;
   delete m.pending;
@@ -161,13 +161,17 @@ export async function plan(
   const execute = (
     actions: Action[],
     consent: Decision["consent"],
-  ): Decision => ({
-    state: consent === "STOP" ? "OPTED_OUT" : "EXECUTING",
-    memory: m,
-    actions,
-    consent,
-    reason: actions[0].kind,
-  });
+  ): Decision => {
+    const first = actions[0];
+    if (!first) return review("MISSING_ACTION");
+    return {
+      state: consent === "STOP" ? "OPTED_OUT" : "EXECUTING",
+      memory: m,
+      actions,
+      consent,
+      reason: first.kind,
+    };
+  };
   if (k === "STOP") return execute([{ kind: "opt-out", body: {} }], "STOP");
   if (k === "ABUSE")
     return {
@@ -281,7 +285,7 @@ export async function plan(
   const schedule = x.intents.includes("RESCHEDULE");
   const pieces = s.split(/\s*;\s*/);
   if (schedule) {
-    const found = slots.filter((_, i) => slotPatterns[i].test(corrected));
+    const found = slots.filter((_, i) => slotPatterns[i]?.test(corrected));
     if (found.length > 1) {
       delete m.slot;
       return ask("slot", true);
@@ -298,7 +302,7 @@ export async function plan(
     (!schedule && s.includes(","))
   ) {
     if (k === "ADDRESS" || m.missingLandmark || s.includes(","))
-      m.address = parseAddress(pieces[0], m);
+      m.address = parseAddress(pieces[0] ?? s, m);
     const a = m.address ?? {};
     if (!pin.safeParse(a.pincode).success)
       return ask(a.line1 || /\d/.test(s) ? "pin" : "ADDRESS_ISSUE", true);

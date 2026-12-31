@@ -460,7 +460,8 @@ export class Executor {
           replay ? "UNKNOWN" : "PENDING",
           "throttle",
           undefined,
-          e.retryMs || 1000,
+          // A retry repeats preflight reads. Give several slots time to free up.
+          Math.max(e.retryMs || 0, 15000),
         );
       if (e instanceof TmsError && e.status === 409)
         return this.checkpoint(j, r, "NEEDS_REVIEW", "KEY_CONFLICT");
@@ -682,7 +683,7 @@ export class Executor {
           "PENDING",
           "throttle",
           undefined,
-          e.retryMs,
+          Math.max(e.retryMs || 0, 15000),
         );
       throw e;
     }

@@ -77,24 +77,24 @@ export default function Home() {
             Ask the customer what needs to change. Confirm the details in their
             language, then check the carrier’s records before reporting success.
           </p>
-          <a className={css.cta} href="/ops">
-            Open operations <ArrowUpRight size={19} />
+          <a className={css.cta} href="/demo">
+            Try the demo <ArrowUpRight size={19} />
           </a>
         </div>
         <aside>
           <h2>Explore the sandbox</h2>
-          <a href="/ops?view=unassigned">
-            <ClipboardList /> Live shipment queue <ArrowUpRight />
+          <a href="/ops">
+            <ClipboardList /> Open operations <ArrowUpRight />
           </a>
-          <a href="#guide">
-            <MessagesSquare /> Customer chat &amp; timeline <ArrowUpRight />
+          <a href="/demo">
+            <MessagesSquare /> Practice chat &amp; timeline <ArrowUpRight />
           </a>
           <a href="/ops/metrics">
             <Activity /> Delivery outcomes <ArrowUpRight />
           </a>
           <p>
-            Use your operator invitation first. Public visitors can inspect the
-            recorded results below.
+            Practice in your browser with a simulated carrier. Live shipments
+            and outcomes require an operator invitation.
           </p>
         </aside>
       </section>
@@ -137,7 +137,7 @@ export default function Home() {
             </details>
           </article>
           <article>
-            <h3>Hosted TMS · saved run</h3>
+            <h3>Hosted TMS · recorded scenarios</h3>
             <strong>{verified} verified writes</strong>
             <p>
               {["Pass", "Fail", "Inconclusive", "Skipped"]
@@ -158,6 +158,13 @@ export default function Home() {
             </p>
             <details>
               <summary>Inspect scenarios and recovery</summary>
+              {"interruptedAttempts" in hosted && (
+                <p>
+                  The first address attempt hit a rate limit before dispatch. It
+                  added no event. The address result below used a fresh
+                  shipment.
+                </p>
+              )}
               {runs.map((r) => (
                 <div className={css.line} key={r.scenario}>
                   <span>{r.scenario}</span>
@@ -190,9 +197,10 @@ export default function Home() {
             future delivery request. Check the failure reason.
           </li>
           <li>
-            Select <b>Start customer chat</b>. Try “kal subah”, “कल सुबह”, “நாளை
-            காலை” or “tomorrow morning”. Check the proposed date and slot before
-            confirming. Confirmation can change sandbox data.
+            Select <b>Start customer chat</b> for a new case or{" "}
+            <b>Open customer chat</b> to resume. Try "kal subah", "कल सुबह",
+            "நாளை காலை” or “tomorrow morning”. Check the proposed date and slot
+            before confirming. Confirmation can change sandbox data.
           </li>
           <li>
             Return to the case and open <b>Timeline</b> and <b>Actions</b>. A

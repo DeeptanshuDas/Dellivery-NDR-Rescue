@@ -1,0 +1,117 @@
+{
+  "fixture": {
+    "at": "2026-12-28T14:50:46.560Z",
+    "environment": "FIXTURE_SHOWCASE",
+    "complete": true,
+    "results": [
+      {
+        "scenario": "English",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 1,
+        "ackLost": true
+      },
+      {
+        "scenario": "Hinglish",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 1,
+        "ackLost": false
+      },
+      {
+        "scenario": "Hindi",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 1,
+        "ackLost": false
+      },
+      {
+        "scenario": "Tamil",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 1,
+        "ackLost": false
+      },
+      {
+        "scenario": "Address",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 1,
+        "ackLost": false
+      },
+      {
+        "scenario": "Prepaid",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 1,
+        "ackLost": false
+      },
+      {
+        "scenario": "Return",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 1,
+        "ackLost": false
+      },
+      {
+        "scenario": "STOP",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 1,
+        "ackLost": false
+      },
+      {
+        "scenario": "Takeover",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 0,
+        "ackLost": false
+      },
+      {
+        "scenario": "Silence",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 0,
+        "ackLost": false
+      },
+      {
+        "scenario": "Web booking",
+        "pass": true,
+        "verified": true,
+        "exact": true,
+        "attributable": true,
+        "newEvents": 1,
+        "ackLost": false
+      }
+    ]
+  },
+  "live": {
+    "at": "2026-12-28T14:47:24.122Z",
+    "status": "dedicated tenant read blocked",
+    "error": "ENOTFOUND",
+    "networkRestricted": true,
+    "stage": "setup",
+    "scenariosCompleted": 0,
+    "writesAttempted": 0
+  }
+}

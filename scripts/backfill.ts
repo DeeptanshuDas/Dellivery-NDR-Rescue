@@ -1,5 +1,6 @@
 import { Database } from "../packages/database/src";
-const db = new Database({ connectionString: process.env.DATABASE_URL });
+import { migrationUrl } from "../packages/database/src/connection";
+const db = new Database({ connectionString: migrationUrl() });
 try {
   await db.tx(async (c) => {
     await c.query(

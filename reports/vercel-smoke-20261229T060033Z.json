@@ -1,0 +1,61 @@
+{
+  "checkedDate": "2026-12-29",
+  "deploymentId": "dpl_4oM2UNs2giMtkQbspjGtzNG42SgN",
+  "host": "dellivery-ndr-rescue-sandy-one.vercel.app",
+  "platformState": "READY",
+  "runtime": "nodejs26.x",
+  "checks": [
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "status": 200,
+      "observation": "{\"live\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ndr",
+      "status": 503,
+      "observation": "{\"error\":\"UNAVAILABLE\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "observation": "HTML"
+    },
+    {
+      "method": "GET",
+      "path": "/ops",
+      "status": 200,
+      "observation": "HTML"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portal/status",
+      "status": 503,
+      "observation": "{\"error\":\"UNAVAILABLE\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "status": 503,
+      "observation": "{\"error\":\"UNAVAILABLE\"}"
+    }
+  ],
+  "runtimeDiagnostics": {
+    "event": "backend_startup_failed",
+    "reason": "42P01",
+    "database": "remote"
+  },
+  "preflight": {
+    "postgresVersion": "17.12",
+    "transactionPool": 6543,
+    "sessionPool": 5432,
+    "tls": "verified",
+    "migrationPlan": "passed",
+    "appTablesAtPreview": 0
+  },
+  "productionWorker": "unverified",
+  "carrierWrites": 0,
+  "releaseGate": "missing schema"
+}

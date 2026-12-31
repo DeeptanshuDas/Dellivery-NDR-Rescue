@@ -9,6 +9,7 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/reports/pilot-summary.json",
         "$TURBO_ROOT$/docs/evaluation-results.json",
+        "$TURBO_ROOT$/packages/agent/src/**",
         "$TURBO_ROOT$/packages/contracts/src/**"
       ],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
