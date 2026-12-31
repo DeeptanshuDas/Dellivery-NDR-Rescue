@@ -140,3 +140,20 @@ test("address punctuation, corrected pin and conversational commas", async () =>
     "reattempt",
   );
 });
+
+test("polite commas do not start the address flow", async () => {
+  for (const s of [
+    "Thanks, that's all",
+    "Yes, please",
+    "Haan, theek hai",
+    "हाँ, ठीक है",
+    "Hello, are you there",
+  ])
+    expect((await turn(s)).reason).toBe("UNKNOWN");
+  const pending = await turn("tomorrow morning");
+  expect(pending.state).toBe("AWAITING_CONFIRMATION");
+  const ambiguous = await turn("yes, confirm", pending.memory);
+  expect(ambiguous.consent).toBeUndefined();
+  expect(ambiguous.reason).toBe("UNKNOWN");
+  expect((await turn("3 Test St, City")).reason).toBe("pin");
+});
