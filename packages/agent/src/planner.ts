@@ -275,12 +275,13 @@ export async function plan(
     delete m.slot;
     return ask("date", true);
   }
-  if (
-    k === "UNCLEAR" &&
-    !m.missingLandmark &&
-    !m.needAddress &&
-    !s.includes(",")
-  )
+  const addressLike =
+    s.includes(",") &&
+    (/\d/.test(s) ||
+      /\b(?:road|street|lane|colony|nagar|sector|house|flat|block|apartment|near|landmark|pincode)\b/i.test(
+        s,
+      ));
+  if (k === "UNCLEAR" && !m.missingLandmark && !m.needAddress && !addressLike)
     return ask("UNKNOWN", true);
   const schedule = x.intents.includes("RESCHEDULE");
   const pieces = s.split(/\s*;\s*/);
@@ -299,9 +300,9 @@ export async function plan(
     m.address ||
     m.missingLandmark ||
     m.needAddress ||
-    (!schedule && s.includes(","))
+    (!schedule && addressLike)
   ) {
-    if (k === "ADDRESS" || m.missingLandmark || s.includes(","))
+    if (k === "ADDRESS" || m.missingLandmark || addressLike)
       m.address = parseAddress(pieces[0] ?? s, m);
     const a = m.address ?? {};
     if (!pin.safeParse(a.pincode).success)
